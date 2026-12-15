@@ -48,7 +48,7 @@ ${building(1340, 398, 183, 18)}${building(1245, 636, 135, 10)}${building(579, 66
 </svg>`;
 const form = $("form");
 function calc() {
-  const area = $("input").valueAsNumber,
+  const area = form.querySelector("input[type=number]").valueAsNumber,
     [min, max] = $("select").selectedIndex ? [13, 14] : [18, 20];
   const low = Math.ceil(area / max),
     high = Math.ceil(area / min);
@@ -107,4 +107,14 @@ if (!reduce) {
       scrollTrigger: { trigger: el, start: "top 92%" },
     });
   }
+}
+
+// Resolve links from the homepage after the guide, fonts and pin distances settle.
+const destination = document.getElementById(location.hash.slice(1));
+if (destination) {
+  window.addEventListener("load", async () => {
+    await document.fonts.ready;
+    ScrollTrigger.refresh();
+    destination.scrollIntoView({ behavior: "instant", block: "start" });
+  }, {once: true});
 }

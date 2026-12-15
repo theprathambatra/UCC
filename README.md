@@ -1,6 +1,11 @@
 # Universal Construction Chemicals
 
-Interactive Ready Plaster product site built with Vite, Three.js and GSAP ScrollTrigger.
+The homepage and the Ready Plaster product template use Vite, Three.js and GSAP ScrollTrigger.
+
+- `src/index.html` is the company homepage. `src/home.js` controls navigation, product selection, motion and opt-in audio. `src/monument.js` builds the four sections of the U. `src/materials.js` renders the interactive construction layers.
+- `src/ready-plaster.html` is the product page. Its application guide and calculator can be linked directly with `#application` and `#coverage`.
+- The U landscape and the architecture photograph are generated campaign artwork. The architecture is illustrative. The construction samples are conceptual and do not specify application thicknesses. Tile adhesive and grout selection requests open the visitor’s email app with Universal’s sales address.
+- To add a product page, add its HTML entry to vite.config.mjs, connect the matching homepage action and build both routes.
 
 Use Node 22.12+ and run `npm ci`, then `npm run dev`. Use `npm run build` to produce a relative-path static site in `dist`. This also refreshes the static files at the repository root for GitHub Pages. Edit source files in `src/`, run `npm run build` and commit the generated changes together with the source. Keep Pages configured for main at the root. Serve the build locally with `npm run preview` or a static host.
 

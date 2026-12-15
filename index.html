@@ -1,248 +1,242 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Universal Ready Plaster | Universal Construction Chemicals</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#8c1d09" />
+    <title>
+      Universal Construction Chemicals | Ready Plaster, Tile Adhesives &amp;
+      Grouts
+    </title>
     <meta
       name="description"
-      content="Explore Universal Ready Plaster, calculate coverage and follow the illustrated mixing and application guide."
+      content="Explore Universal’s ready plaster, tile adhesives and grouts. Compare construction layers, calculate plaster coverage and contact our team in India."
     />
     <link rel="icon" href="./mark.png" />
-    <script type="module" crossorigin src="./assets/index-C6M969mF.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BKKUVOlf.css">
+    <link rel="preload" href="./monument.webp" as="image" />
+    <script type="module" crossorigin src="./assets/index-5bzmuXuz.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/ScrollTrigger-yzf-7Bkv.js">
+    <link rel="stylesheet" crossorigin href="./assets/ScrollTrigger-Q8Q65Pb5.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-CTPK2DYG.css">
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path
+            d="M3 12H21M13 4l8 8-8 8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+        </symbol>
+        <symbol id="out" viewBox="0 0 24 24">
+          <path
+            d="M4 20L19 5M5 5h14v14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+        </symbol>
+      </defs>
+    </svg>
     <main>
-      <section class="hero" id="home">
-        <div class="sky" aria-hidden="true"></div>
+      <section class="opening" id="home">
+        <div class="vista" aria-hidden="true">
+          <img src="./monument.webp" alt="" fetchpriority="high" />
+        </div>
         <header>
-          <a class="brand" href="#home"
+          <a href="#home" class="signature"
             ><img src="./mark.png" alt="" /><span
               >Universal<small>Construction Chemicals</small></span
             ></a
           >
-          <nav id="links">
-            <a href="#home">Overview</a><a href="#application">Application</a
-            ><a href="#specs">Specifications</a
-            ><a href="#coverage">Calculator</a>
+          <nav aria-label="Main">
+            <a href="#products">Products</a><a href="#about">Our story</a
+            ><a href="#resources">Resources</a>
           </nav>
-          <a class="pill dark" href="#contact"
-            >Get in touch <i style="transform: rotate(-45deg)">→</i></a
-          >
+          <a href="#contact" class="contact"
+            >Get in touch <svg><use href="#out" /></svg
+          ></a>
           <button
-            class="menu"
-            aria-label="Toggle navigation"
-            aria-controls="links"
+            class="hamburger"
+            aria-label="Open menu"
             aria-expanded="false"
           >
-            ☰
+            <i></i><i></i>
           </button>
         </header>
-        <div class="intro">
-          <div class="copy">
-            <div class="tag"><b></b> Universal Construction Chemicals</div>
-            <h1>
-              <span>Ready</span><span>Plaster<span class="dot">.</span></span>
-            </h1>
-            <p>
-              Just add water. Our pre-mixed plaster gives your walls a smooth
-              finish and a strong, lasting bond.
-            </p>
-            <div class="actions">
-              <a class="pill orange" href="#application"
-                >How to apply <i>↓</i></a
-              ><a class="download" href="./ready-plaster.pdf" download
-                >Brochure
-                <svg
-                  width="19"
-                  height="19"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5" /></svg
-              ></a>
-            </div>
+        <div class="headline">
+          <div class="label">
+            <i></i>Construction chemicals <span>/</span> Est. 1999
           </div>
-          <div class="art">
-            <div class="sun"></div>
-            <div class="shadow"></div>
-            <div id="model">
-              <img
-                src="./cover.webp"
-                alt="Universal’s concrete mascot giving a thumbs-up beside a 40 kg bag of Ready Plaster"
-              />
-            </div>
-            <div class="orbitTools">
-              <button
-                id="rotate"
-                hidden
-                aria-label="Rotate the mascot 90 degrees"
-              >
-                <svg
-                  width="32"
-                  height="20"
-                  viewBox="0 0 36 22"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                >
-                  <path
-                    d="M24 4C40 6 38 16 18 16S-3 6 12 4M13 11l6 5-6 5"
-                  /></svg
-                >Drag to turn
-              </button>
-              <button id="inspect" aria-haspopup="dialog" hidden>
-                Inspect 360°
-              </button>
-            </div>
-          </div>
+          <h1>
+            <span><b>Built</b></span> <span><b>to bond.</b></span>
+          </h1>
+          <a href="#products" class="cta"
+            >Explore products <svg><use href="#arrow" /></svg
+          ></a>
         </div>
-      </section>
-      <dialog id="viewer" aria-label="Inspect the Universal mascot">
-        <div class="rail">
-          <div class="tag"><b></b>Universal · 360°</div>
-          <button class="dismiss" aria-label="Close viewer">×</button>
-        </div>
-        <div class="turntable"></div>
-        <div class="angles">
-          <button data-angle="0">Front</button>
-          <button data-angle="-90">Left</button>
-          <button data-angle="180">Back</button>
-          <button data-angle="90">Right</button>
-        </div>
-        <label
-          >Zoom <input type="range" min=".8" max="1.8" step=".05" value="1"
-        /></label>
-      </dialog>
-      <aside>
-        <div>
-          <svg viewBox="0 0 48 48">
-            <path
-              d="M14 5h20l-3 7 6 7 4 21H7l4-21 6-7zM16 12h16M20 24h8m-4-4v8"
-            /></svg
-          ><span>40 kg<small>Bag weight</small></span>
-        </div>
-        <div>
-          <svg viewBox="0 0 48 48">
-            <path
-              d="M24 4Q9 24 9 29a15 15 0 0030 0Q39 24 24 4ZM16 28q0 7 7 8"
-            /></svg
-          ><span>5–7 L<small>Water per bag</small></span>
-        </div>
-        <div>
-          <svg viewBox="0 0 48 48">
-            <circle cx="24" cy="27" r="16" />
-            <path d="M24 11V5m-6 0h12M24 17v11l7 4M36 15l4-4" /></svg
-          ><span>60+ min<small>Pot life</small></span>
-        </div>
-        <div>
-          <svg viewBox="0 0 48 48">
-            <path
-              d="M6 11h36v30H6zM6 20h36M15 6v9M33 6v9M16 30l6 5 10-10"
-            /></svg
-          ><span>3 days<small>Curing time</small></span>
-        </div>
-      </aside>
-      <div id="application">
-        <section class="stage">
-          <div class="rail">
-            <div class="tag"><b></b> Application guide</div>
-            <a href="#specs">Skip guide ↓</a>
-          </div>
-          <div class="lesson">
-            <div class="visual"></div>
-            <div class="steps" aria-live="polite" aria-atomic="true"></div>
-          </div>
-          <div class="controls"></div>
-        </section>
-      </div>
-      <section id="specs" class="panel">
-        <div>
-          <div class="tag"><b></b> Technical data</div>
-          <h2>Inside<br />the bag.</h2>
-          <p>
-            Graded sand, cement, polymers and additives arrive in a single dry
-            mix. Each batch is tested in-house.
-          </p>
-          <a class="download" href="./ready-plaster.pdf" download
-            >Download brochure ↓</a
+        <div class="floor">
+          <a href="#products" class="down"
+            ><svg><use href="#arrow" /></svg> Scroll to explore</a
           >
-        </div>
-        <div class="list">
-          <details open>
-            <summary>Strength at 28 days</summary>
-            <p>
-              Compressive strength ≥ 6 N/mm²<br />Flexural strength ≥ 3 N/mm²<br />Pull-off
-              adhesion ≥ 0.3 N/mm²
-            </p>
-          </details>
-          <details>
-            <summary>Working and setting times</summary>
-            <p>
-              Minimum pot life of 60 minutes. Initial setting takes more than 35
-              minutes and final setting takes less than 500 minutes.
-            </p>
-          </details>
-          <details>
-            <summary>Storage and shelf life</summary>
-            <p>
-              Store unopened bags in a dry, covered space for up to 12 months
-              from manufacture. Tie opened bags tightly to keep moisture out.
-            </p>
-          </details>
-          <details>
-            <summary>Standards and quality</summary>
-            <p>
-              Conforms to IS 1661-1972, IS 2250-1981 and IS 2402-1963.
-              Universal’s quality management system is ISO 9001:2015 certified.
-            </p>
-          </details>
-          <details>
-            <summary>Handling precautions</summary>
-            <p>
-              Wear safety glasses, a dust mask and gloves. Avoid inhaling dust.
-              Refer to the product safety data sheet before use.
-            </p>
-          </details>
+          <button id="fracture" aria-pressed="false" hidden>
+            <span class="splitIcon"><i></i><i></i></span
+            ><span>Split the U</span>
+          </button>
+          <button id="audio" aria-pressed="false">
+            <span class="levels" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i></span
+            >Sound off
+          </button>
         </div>
       </section>
-      <section id="coverage" class="panel">
-        <div>
-          <div class="tag"><b></b> Coverage calculator</div>
-          <h2>How many<br />bags?</h2>
-          <p>
-            Estimate your order for a 10 mm coat. Actual coverage varies with
-            site conditions.
-          </p>
+      <section id="products" aria-label="Product range">
+        <div class="lab">
+          <div class="bar">
+            <h2 class="label"><i></i>Product range</h2>
+            <a class="label skip" href="#about"
+              >Skip to story <svg><use href="#arrow" /></svg
+            ></a>
+          </div>
+          <div class="explorer">
+            <div class="names" aria-live="polite">
+              <article>
+                <span class="label"
+                  >01 / 03 &nbsp; • &nbsp; Wall preparation</span
+                >
+                <h3>Ready <br />plaster</h3>
+                <p>
+                  A smooth coat starts with the mix. Add water to our blend of
+                  cement, graded sand, polymers and additives, then trowel it
+                  onto the wall.
+                </p>
+                <a class="cta" href="./ready-plaster.html"
+                  >Discover Ready Plaster <svg><use href="#out" /></svg
+                ></a>
+              </article>
+              <article hidden>
+                <span class="label">02 / 03 &nbsp; • &nbsp; Tile fixing</span>
+                <h3>Tile <br />adhesives</h3>
+                <p>
+                  Between the tile and the wall, a layer of polymer-modified
+                  adhesive holds the two together. Tell us your tile size,
+                  material and surface to find the right grade.
+                </p>
+                <a
+                  class="cta"
+                  href="mailto:sales@chemuniversal.in?subject=Tile%20adhesive%20selection"
+                  >Find an adhesive <svg><use href="#out" /></svg
+                ></a>
+              </article>
+              <article hidden>
+                <span class="label"
+                  >03 / 03 &nbsp; • &nbsp; Joint finishing</span
+                >
+                <h3>Tile <br />grouts</h3>
+                <p>
+                  Grout fills the spaces between tiles. Match the joint colour
+                  to the tile for a continuous surface, or use contrast to bring
+                  out the pattern.
+                </p>
+                <a
+                  class="cta"
+                  href="mailto:sales@chemuniversal.in?subject=Tile%20grout%20selection"
+                  >Ask about grouts <svg><use href="#out" /></svg
+                ></a>
+              </article>
+            </div>
+            <div class="sample">
+              <div
+                class="model"
+                role="img"
+                aria-label="Layered masonry sample"
+              ></div>
+              <button id="separate" class="label" aria-pressed="false">
+                <span>+</span> Inspect layers
+              </button>
+            </div>
+          </div>
+          <div class="tabs" aria-label="Choose product">
+            <button aria-pressed="true"><small>01</small>Ready Plaster</button
+            ><button aria-pressed="false">
+              <small>02</small>Tile Adhesives</button
+            ><button aria-pressed="false"><small>03</small>Tile Grouts</button>
+          </div>
         </div>
-        <form>
-          <label
-            >Wall area (sq ft)<input
-              type="number"
-              min="0.01"
-              step="any"
-              value="500"
-              required /></label
-          ><label
-            >Surface<select>
-              <option>AAC block</option>
-              <option>Clay brick</option>
-            </select></label
-          ><output></output><small id="rate"></small>
-        </form>
+      </section>
+      <section id="about">
+        <div class="architecture">
+          <img
+            loading="lazy"
+            src="./architecture.webp"
+            alt="Architectural illustration of concrete terraces with an orange staircase"
+          />
+          <div>
+            <h2 class="label"><i></i>Our story</h2>
+            <p>Building with<br />India since <em>1999.</em></p>
+          </div>
+        </div>
+        <div class="story">
+          <div>
+            <div class="label"><i></i>Universal Construction Chemicals</div>
+            <h3>What goes<br />into the mix.</h3>
+          </div>
+          <div>
+            <p>
+              A mason needs plaster that spreads evenly. A tiler needs the same
+              grip from the first row to the last. Both need the next bag to
+              work like the one before.
+            </p>
+            <p>
+              Our in-house team develops formulations and tests every batch. We
+              manufacture in Karad and Vadodara under an ISO 9001:2015 certified
+              quality management system.
+            </p>
+            <a class="under" href="#contact"
+              >Contact our team <svg><use href="#arrow" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+      <section id="resources">
+        <h2 class="label"><i></i>Site resources</h2>
+        <div class="tools">
+          <a href="./ready-plaster.html#application"
+            ><small>01</small><span>Application guide</span
+            ><svg><use href="#out" /></svg
+          ></a>
+          <a href="./ready-plaster.html#coverage"
+            ><small>02</small><span>Coverage calculator</span
+            ><svg><use href="#out" /></svg
+          ></a>
+          <a href="./ready-plaster.pdf" download
+            ><small>03</small><span>Ready Plaster brochure</span
+            ><svg><use href="#arrow" /></svg
+          ></a>
+        </div>
       </section>
     </main>
     <footer id="contact">
-      <div class="tag"><b></b> Serving India since 1999</div>
-      <h2>Talk to Universal.</h2>
-      <a href="mailto:sales@chemuniversal.in">sales@chemuniversal.in →</a>
-      <a href="tel:+919970091717">+91 997009 1717 →</a>
-      <div class="rail">
-        <span>Universal Construction Chemicals</span
-        ><a href="#home">Back to top ↑</a>
+      <div class="bar">
+        <h2 class="label"><i></i>Get in touch</h2>
+        <a class="label" href="#home">Back to top ↑</a>
+      </div>
+      <a class="big" href="mailto:sales@chemuniversal.in"
+        >Let’s build.<svg><use href="#out" /></svg
+      ></a>
+      <div class="info">
+        <a href="#home" class="signature"
+          ><img src="./mark.png" alt="" /><span
+            >Universal<small>Construction Chemicals</small></span
+          ></a
+        >
+        <div>
+          <a href="mailto:sales@chemuniversal.in">sales@chemuniversal.in</a
+          ><br /><a href="tel:+919970091717">+91 99700 91717</a>
+        </div>
+        <div>Karad, Maharashtra<br />Vadodara, Gujarat</div>
       </div>
     </footer>
   </body>
