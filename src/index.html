@@ -73,21 +73,48 @@
                 alt="Universal’s concrete mascot giving a thumbs-up beside a 40 kg bag of Ready Plaster"
               />
             </div>
-            <button id="rotate" hidden aria-label="Turn the mascot">
-              <svg
-                width="32"
-                height="20"
-                viewBox="0 0 36 22"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
+            <div class="orbitTools">
+              <button
+                id="rotate"
+                hidden
+                aria-label="Rotate the mascot 90 degrees"
               >
-                <path d="M24 4C40 6 38 16 18 16S-3 6 12 4M13 11l6 5-6 5" /></svg
-              >Drag to rotate
-            </button>
+                <svg
+                  width="32"
+                  height="20"
+                  viewBox="0 0 36 22"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <path
+                    d="M24 4C40 6 38 16 18 16S-3 6 12 4M13 11l6 5-6 5"
+                  /></svg
+                >Drag to turn
+              </button>
+              <button id="inspect" aria-haspopup="dialog" hidden>
+                Inspect 360°
+              </button>
+            </div>
           </div>
         </div>
       </section>
+      <dialog id="viewer" aria-label="Inspect the Universal mascot">
+        <div class="rail">
+          <div class="tag"><b></b>Universal · 360°</div>
+          <button class="dismiss" aria-label="Close viewer">×</button>
+        </div>
+        <div class="turntable"></div>
+        <div class="angles">
+          <button data-angle="0">Front</button>
+          <button data-angle="-90">Left</button>
+          <button data-angle="180">Back</button>
+          <button data-angle="90">Right</button>
+        </div>
+        <label
+          >Zoom <input type="range" min=".8" max="1.8" step=".05" value="1"
+        /></label>
+      </dialog>
       <aside>
         <div>
           <svg viewBox="0 0 48 48">
@@ -125,7 +152,7 @@
           </div>
           <div class="lesson">
             <div class="visual"></div>
-            <div class="steps" aria-live="polite"></div>
+            <div class="steps" aria-live="polite" aria-atomic="true"></div>
           </div>
           <div class="controls"></div>
         </section>

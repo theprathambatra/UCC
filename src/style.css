@@ -656,11 +656,351 @@ footer {
     padding-block: 2svh;
   }
 }
-@media(min-width:741px) and (max-width:1080px){
- .copy p{max-width:90%}
- .art{right:1%;width:min(51vw,66svh)}
+@media (min-width: 741px) and (max-width: 1080px) {
+  .copy p {
+    max-width: 90%;
+  }
+  .art {
+    right: 1%;
+    width: min(51vw, 66svh);
+  }
 }
-@media(min-width:741px) and (max-height:780px){
- .intro{min-height:580px}
- .art{width:min(49vw,525px)}
+@media (min-width: 741px) and (max-height: 780px) {
+  .intro {
+    min-height: 580px;
+  }
+  .art {
+    width: min(49vw, 525px);
+  }
+}
+/* Workbench */
+#application {
+  background: linear-gradient(110deg, #def1fc 0%, #f8fbfc 62%);
+  overflow: clip;
+}
+.stage {
+  padding-block: 4.5svh;
+}
+.stage .rail {
+  padding-bottom: 2.6svh;
+  border-bottom: 1px solid #19395829;
+}
+.lesson {
+  grid-template-rows: auto auto;
+  column-gap: 5vw;
+  row-gap: 2.7svh;
+  align-content: center;
+}
+.visual {
+  position: relative;
+  grid-row: 1/3;
+  height: min(58svh, 42vw);
+  background:
+    radial-gradient(closest-side, #ffbf33 0 87%, transparent 87.4%),
+    radial-gradient(#688daa50 1px, transparent 1.4px) center/17px 17px;
+  border-radius: 1px;
+}
+.visual:before,
+.visual:after {
+  position: absolute;
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 2px solid #648097;
+  border-right: 0;
+  border-bottom: 0;
+  pointer-events: none;
+}
+.visual:after {
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+.visual svg,
+.visual canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.visual canvas {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.visual canvas:active {
+  cursor: grabbing;
+}
+.visual.solid svg,
+.visual:not(.solid) canvas {
+  display: none;
+}
+.steps {
+  align-self: end;
+}
+.steps h2 {
+  font-size: min(5.7vw, 9.1svh);
+  margin: 1.9svh 0 2.5svh;
+}
+.steps strong {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+}
+.steps strong span {
+  color: #657a89;
+}
+.steps p {
+  font-size: clamp(15px, 1.2vw, 20px);
+  line-height: 1.55;
+}
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 800;
+  font-size: 15px;
+  margin-top: 2.7svh;
+}
+.tip b {
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  border-radius: 50%;
+  color: white;
+  width: 23px;
+  height: 23px;
+  font-family: Arial;
+}
+.transport {
+  align-self: start;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.transport button {
+  border: 1px solid #11243750;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  font-size: 24px;
+}
+.transport button:disabled {
+  opacity: 0.27;
+  cursor: default;
+}
+.transport #nextStep {
+  background: var(--ink);
+  color: white;
+}
+.transport button:hover:enabled:not(#replay) {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.transport #replay {
+  font-size: 14px;
+  font-weight: 800;
+  border: 0;
+  border-radius: 0;
+  width: auto;
+  gap: 7px;
+  margin-left: 12px;
+}
+.controls {
+  gap: 12px;
+}
+.controls button {
+  border-top-width: 4px;
+  padding: 15px 0 0;
+}
+.controls button:before {
+  top: -4px;
+  height: 4px;
+}
+.controls button[aria-current="step"] {
+  font-weight: 850;
+  color: #bb3a08;
+}
+@media (max-width: 740px) {
+  .stage {
+    padding-block: 3svh;
+    min-height: 600px;
+  }
+  .lesson {
+    grid-template-rows: auto auto auto;
+    gap: 1.6svh;
+  }
+  .visual {
+    grid-row: auto;
+    height: min(32svh, 63vw);
+  }
+  .steps {
+    min-height: 0;
+  }
+  .steps strong {
+    font-size: 11px;
+  }
+  .steps h2 {
+    font-size: clamp(29px, 9vw, 49px);
+    margin: 7px 0 12px;
+  }
+  .steps p {
+    font-size: clamp(13px, 1.76svh, 16px);
+    line-height: 1.44;
+    margin-bottom: 8px;
+  }
+  .tip {
+    font-size: 13px;
+    margin-top: 11px;
+  }
+  .transport {
+    grid-column: 1;
+  }
+  .transport button {
+    width: 39px;
+    height: 39px;
+  }
+  .controls {
+    gap: 7px;
+  }
+  .controls button {
+    font-size: 0;
+    padding-top: 9px;
+  }
+  .stage .rail {
+    padding-bottom: 1.8svh;
+  }
+}
+@media (max-height: 720px) and (max-width: 740px) {
+  .visual {
+    height: 24svh;
+  }
+  .stage {
+    padding-block: 2svh;
+  }
+  .steps p {
+    font-size: 13px;
+  }
+}
+@media (max-height: 600px) {
+  .visual {
+    min-height: 240px;
+  }
+}
+.orbitTools {
+  position: absolute;
+  bottom: -2.8%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  white-space: nowrap;
+}
+#rotate {
+  position: static;
+  transform: none;
+  height: 36px;
+}
+#inspect {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 15px;
+  border-radius: 50px;
+  border: 1px solid #11243760;
+}
+#inspect:hover,
+.angles button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.inspecting {
+  overflow: hidden;
+}
+#viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: radial-gradient(circle at 50% 45%, #fff, #d5edff);
+  border: none;
+  padding: 2.5svh var(--pad);
+  color: var(--ink);
+}
+#viewer[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#viewer .rail {
+  width: 100%;
+}
+.dismiss {
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 25px;
+}
+.turntable {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+.turntable canvas {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  position: absolute;
+  inset: 0;
+  outline-offset: -3px;
+}
+.turntable canvas:focus:not(:focus-visible) {
+  outline: none;
+}
+.turntable canvas:active {
+  cursor: grabbing;
+}
+.angles {
+  display: flex;
+  gap: 5px;
+}
+.angles button {
+  font-size: 14px;
+  font-weight: 800;
+  padding: 10px clamp(12px, 2vw, 26px);
+  border-radius: 40px;
+}
+#viewer label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 18px 0 5px;
+  font-size: 13px;
+}
+#viewer input {
+  width: min(48vw, 240px);
+  margin: 0;
+  border: none;
+  padding: 0;
+  accent-color: var(--accent);
+}
+@media (max-width: 740px) {
+  .orbitTools {
+    bottom: -6.5%;
+  }
+  .visual {
+    background-size:
+      min(58vw, 32svh) min(58vw, 32svh),
+      17px 17px;
+    background-position: center;
+    background-repeat: no-repeat, repeat;
+  }
 }

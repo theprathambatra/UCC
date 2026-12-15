@@ -3,36 +3,36 @@ const chapters = [
     "Prepare",
     "Prep the wall",
     "Brush off dust, dirt, fungus and algae. Remove grease, oil and loose material. Fill large gaps with suitable mortar.",
-    "Lightly mist the wall 5–10 minutes before plastering. Avoid pouring water directly onto it.",
+    "Lightly mist the wall with water. Avoid pouring water directly onto the surface.",
   ],
   [
     "Reinforce",
     "Check the base",
     "Roughen concrete or use Universal Hack-Aid. Cement slurry is another option on concrete. Brick needs no slurry or bonding chemical.",
-    "Fit chicken mesh or fibre mesh at joints, corners and service openings.",
+    "Reinforce joints and corners with chicken mesh or fibre mesh.",
   ],
   [
     "Mix",
     "Water first",
-    "Start with 5–7 litres of clean water per 40 kg bag. Add the powder slowly while using a high-speed mixer.",
+    "Pour clean water into the mixing trough. Add the powder slowly while using a high-speed mixer.",
     "Mix until smooth and lump-free, then rest for 3–5 minutes. Never add cement, sand or waterproofing chemicals.",
   ],
   [
     "Apply",
     "Spread evenly",
     "Trowel the plaster onto the wall using standard site practice. A light sprinkle of dry Ready Plaster can help the trowel glide. Never sprinkle cement or sand.",
-    "For thickness above 15 mm, wait until the first coat is semi-dry before applying the second.",
+    "Let the first coat become semi-dry before applying a second coat.",
   ],
   [
     "Clean",
     "Rinse tools",
-    "Wash the trowel, mixing trough, mixer and other equipment with clean water immediately after use.",
+    "Wash the trowel, trough and mixer with clean water. Clear wet plaster from the blade edges and mixer paddles.",
     "Once the plaster hardens, it can only be removed mechanically.",
   ],
   [
     "Cure",
     "Let it set",
-    "Leave the plaster undisturbed for 16–24 hours. Cure for three days. Longer curing is also suitable.",
+    "Leave the plaster undisturbed for 16–24 hours before curing.",
     "Ask a Universal technician about your site conditions before full-scale application.",
   ],
 ];
@@ -67,10 +67,42 @@ export function guide(gsap, ScrollTrigger, reduce) {
  <defs><linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#9ba9ae"/><stop offset=".5" stop-color="#eef3f6"/><stop offset="1" stop-color="#a0aeb7"/></linearGradient><clipPath id="wall"><rect x="100" y="101" width="354" height="267"/></clipPath><clipPath id="meshArea"><rect x="213" y="101" width="116" height="267"/></clipPath></defs>
  <circle cx="275" cy="225" r="219" fill="#ffbf32" stroke="none"/><ellipse cx="276" cy="385" rx="201" ry="22" fill="#112437" opacity=".12" stroke="none"/>
  ${scenes.map((s, i) => '<g data-stage="' + i + '">' + s + "</g>").join("")}</svg>`;
+  const tips = [
+    "Mist 5–10 minutes before plastering",
+    "Use mesh around service openings",
+    "5–7 L water per 40 kg",
+    "Second coat above 15 mm",
+    "Rinse immediately",
+    "Cure for at least 3 days",
+  ];
+  $(".lesson").insertAdjacentHTML(
+    "beforeend",
+    `<div class="transport">
+    <button id="backStep" aria-label="Previous step">←</button>
+    <button id="nextStep" aria-label="Next step">→</button>
+    <button id="replay"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8.5 8.5 0 1 1 .4 6M4 4v6h6"/></svg> Replay step</button></div>`,
+  );
+  let display,
+    tween,
+    lastT = 0;
+  const nearby = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearby.disconnect();
+      import("./workbench.js")
+        .then(({ workbench }) => {
+          display = workbench($(".visual"));
+          display?.(active, lastT);
+        })
+        .catch(console.warn);
+    },
+    { rootMargin: "0px 0px 100px 0px" },
+  );
+  nearby.observe($(".lesson"));
   $(".steps").innerHTML = chapters
     .map(
       ([label, title, a, b], i) =>
-        `<article><strong>0${i + 1} / 06</strong><h2>${title}</h2><p>${a}</p><p>${b}</p></article>`,
+        `<article><strong>STEP 0${i + 1} <span> / 06</span></strong><h2>${title}</h2><p>${a}</p><p>${b}</p><div class="tip"><b>✓</b>${tips[i]}</div></article>`,
     )
     .join("");
   $(".controls").innerHTML = chapters
@@ -142,11 +174,21 @@ export function guide(gsap, ScrollTrigger, reduce) {
   timelines[5].to("#hand", { svgOrigin: "0 0", rotation: 1080, duration: 1 });
   let active = -1,
     trigger;
+  function paintStep(t) {
+    lastT = t;
+    if (!display || !$(".visual").classList.contains("solid"))
+      timelines[active].progress(t);
+    else display(active, t);
+  }
   function render(value) {
+    tween?.kill();
+
     const index = Math.min(5, Math.floor(value)),
       t = value - index;
     if (index !== active) {
       active = index;
+      $("#backStep").disabled = index === 0;
+      $("#nextStep").disabled = index === 5;
       controls.forEach((button, i) => {
         button.setAttribute("aria-current", i === index ? "step" : "false");
         groups[i].classList.toggle("active", i === index);
@@ -165,7 +207,7 @@ export function guide(gsap, ScrollTrigger, reduce) {
         Math.max(0, Math.min(1, value - i)) * 100 + "%",
       ),
     );
-    timelines[index].progress(reduce ? 0.72 : Math.min(1, t * 1.15));
+    paintStep(reduce ? 0.72 : Math.min(1, t * 1.1));
   }
   const mm = gsap.matchMedia();
   mm.add(
@@ -191,6 +233,18 @@ export function guide(gsap, ScrollTrigger, reduce) {
     },
   );
   render(0);
+  $("#replay").onclick = () => {
+    tween?.kill();
+    const cursor = { t: 0 };
+    tween = gsap.to(cursor, {
+      t: 1,
+      duration: 3.2,
+      ease: "none",
+      onUpdate: () => paintStep(cursor.t),
+    });
+  };
+  $("#backStep").onclick = () => controls[active - 1]?.click();
+  $("#nextStep").onclick = () => controls[active + 1]?.click();
   controls.forEach(
     (button, i) =>
       (button.onclick = () => {

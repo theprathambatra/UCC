@@ -1,361 +1,460 @@
-import * as T from "three";
+import {
+  T,
+  studio,
+  paint,
+  mesh,
+  box,
+  group,
+  oval,
+  tube,
+  cylinder,
+  stone,
+  canvasMap,
+} from "./studio.js";
 
-// Cross-sections in cover pixel space: height, left, right, centre depth, radius.
-// Closed perimeter sweeps keep the helmet, boots and sack volumetric as they turn.
-export async function mount(host, button, reduce) {
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
-  if (!context) return;
-  const renderer = new T.WebGLRenderer({
-    canvas,
-    context,
-    alpha: true,
-    antialias: true,
-  });
-  const scene = new T.Scene(),
-    cam = new T.OrthographicCamera(-362, 362, 363, -363, 1, 2000);
-  cam.position.z = 1100;
-  const map = await new T.TextureLoader().loadAsync(
-    new URL("./albedo.webp", document.baseURI).href,
-  );
-  map.colorSpace = T.SRGBColorSpace;
-  const root = new T.Group();
-  scene.add(root, new T.HemisphereLight(0xfffbfa, 0xfff0e3, 2.15));
-  const key = new T.DirectionalLight(0xfffafa, 1.85);
-  key.position.set(4, 6, 7);
-  scene.add(key);
-  const rim = new T.DirectionalLight(0xe2f5ff, 2.1);
-  rim.position.set(-6, 3, -4);
-  scene.add(rim);
-  const v = (x, y, z) => new T.Vector3(x - 318, 340 - y, z);
-  function sculpt(name, rows, power = 0.7, gloss = 0.85, relief = () => 0) {
-    const p = [],
-      uv = [],
-      index = [],
-      N = 96;
-    const signed = (x) => Math.sign(x) * Math.abs(x) ** power;
-    rows.forEach(([y, l, r, z, d], j) => {
-      for (let k = 0; k <= N; k++) {
-        const a = (k * 2 * Math.PI) / N - Math.PI / 2,
-          s = signed(Math.sin(a)),
-          c = signed(Math.cos(a));
-        const x = (r + l + s * (r - l)) / 2;
-        p.push(...v(x, y, z + c * d + Math.max(c, 0) * relief(x, y)).toArray());
-        uv.push((x - s * 1.1) / 637, 1 - y / 679);
-        let i = j * (N + 1) + k;
-        if (k < N && j)
-          index.push(i - N - 1, i, i + 1, i - N - 1, i + 1, i - N);
-      }
-    });
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(p, 3));
-    g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-    g.setIndex(index);
-    g.computeVertexNormals();
-    const m = new T.Mesh(
-      g,
-      new T.MeshStandardMaterial({
-        map,
-        roughness: gloss,
-        alphaTest: 0.38,
-        side: T.DoubleSide,
+function buildWorker(scene, logo) {
+  const worker = group(scene, -1.06, 0, 0);
+  const stoneMix = stone(0xc5b8a7),
+    black = paint(0x191718, 0.48),
+    rubber = paint(0x272327),
+    orange = paint(0xff7606, 0.28),
+    gold = paint(0xff990d, 0.47),
+    leather = paint(0x884018),
+    tan = paint(0xc2671c, 0.54),
+    steel = paint(0xb1aea4, 0.3, 0.58),
+    white = paint(0xfffafa, 0.32);
+  const upper = group(worker, 0, 2.68, 0);
+  box(upper, stoneMix, 0, 1.15, 0, 2.21, 3.41, 1.48, 0.19);
+  const face = group(upper, 0, 0, 0.737);
+  const eyes = [],
+    pupils = [];
+  for (const s of [-1, 1]) {
+    const eye = group(face, 0.41 * s, 2.08, 0);
+    eyes.push(eye);
+    oval(eye, paint(0x655044), 0, 0.012, 0, 0.309, 0.386, 0.071);
+    oval(eye, white, 0, 0, 0.032, 0.286, 0.36, 0.148);
+    const pupil = group(eye, -s * 0.035, -0.025, 0.159);
+    pupils.push(pupil);
+    oval(pupil, paint(0x71350b, 0.22), 0, 0, 0, 0.166, 0.206, 0.054);
+    oval(pupil, black, 0, 0.014, 0.029, 0.124, 0.164, 0.049);
+    oval(pupil, white, 0.063, 0.1, 0.08, 0.04, 0.047, 0.02);
+    oval(pupil, white, -0.052, -0.075, 0.075, 0.016, 0.016, 0.011);
+    const brow = [
+      [0.22 * s, 2.62, 0.06],
+      [0.37 * s, 2.685, 0.07],
+      [0.55 * s, 2.65, 0.07],
+      [0.666 * s, 2.56, 0.052],
+    ];
+    tube(face, black, brow, 0.057);
+    for (const q of [brow[0], brow[3]])
+      oval(face, black, ...q, 0.057, 0.057, 0.057);
+  }
+  function lip(color, y, z, w, top, bottom) {
+    const sh = new T.Shape();
+    sh.moveTo(-w, 0);
+    sh.quadraticCurveTo(0, -top, w, 0);
+    sh.bezierCurveTo(w * 0.8, -bottom, -w * 0.8, -bottom, -w, 0);
+    mesh(
+      face,
+      new T.ExtrudeGeometry(sh, {
+        depth: 0.012,
+        bevelSegments: 3,
+        bevelThickness: 0.009,
+        bevelSize: 0.009,
       }),
-    );
-    m.name = name;
-    root.add(m);
-    return m;
-  }
-  const bulge = (x, y, a, b, w, h) =>
-    Math.exp(-(((x - a) / w) ** 2 + ((y - b) / h) ** 2));
-  const body = [
-    [99, 139, 296, 0, 65],
-    [106, 123, 317, 0, 89],
-    [117, 113, 326, 0, 97],
-    [146, 97, 328, 0, 98],
-  ];
-  for (let y = 150; y < 337; y += 4)
-    body.push([y, 97 + (y - 150) * 0.025, 327 - (y - 150) * 0.019, 0, 98]);
-  body.push(
-    [340, 103, 324, 0, 96],
-    [408, 106, 318, 0, 91],
-    [427, 112, 314, 0, 86],
-    [438, 130, 304, 0, 72],
-  );
-  sculpt(
-    "Cast concrete",
-    body,
-    0.31,
-    0.95,
-    (x, y) =>
-      16 * (bulge(x, y, 191, 188, 24, 28) + bulge(x, y, 266, 188, 24, 28)) -
-      21 * bulge(x, y, 225, 262, 45, 21) +
-      6 * bulge(x, y, 225, 224, 58, 12),
-  );
-  const hat = sculpt(
-    "Hard hat",
-    [
-      [2, 205, 227, 0, 9],
-      [5, 188, 243, 0, 29],
-      [13, 170, 263, 0, 54],
-      [26, 150, 278, 0, 76],
-      [45, 135, 294, 0, 93],
-      [62, 126, 302, 0, 101],
-      [82, 120, 310, 0, 109],
-      [88, 117, 315, 0, 115],
-      [101, 111, 321, 0, 121],
-      [110, 110, 323, 0, 119],
-      [116, 112, 322, 0, 100],
-    ],
-    0.94,
-    0.42,
-  );
-  sculpt(
-    "Left sleeve",
-    [
-      [245, 45, 109, -5, 19],
-      [264, 19, 112, 0, 36],
-      [297, 3, 118, 0, 48],
-      [325, 13, 115, 0, 34],
-      [341, 41, 97, 0, 12],
-    ],
-    0.95,
-  );
-  sculpt(
-    "Thumb",
-    [
-      [187, 77, 83, 87, 3],
-      [191, 70, 91, 88, 11],
-      [204, 67, 96, 88, 16],
-      [231, 73, 98, 88, 16],
-      [254, 66, 98, 88, 12],
-    ],
-    1,
-    0.5,
-  );
-  sculpt(
-    "Glove",
-    [
-      [222, 67, 89, 85, 12],
-      [240, 54, 96, 86, 26],
-      [252, 47, 122, 91, 34],
-      [276, 39, 126, 92, 40],
-      [302, 42, 125, 92, 38],
-      [324, 51, 117, 92, 29],
-      [332, 69, 95, 92, 10],
-    ],
-    0.75,
-    0.55,
-  );
-  for (let j = 0; j < 3; j++) {
-    const y = 245 + j * 28;
-    sculpt(
-      "Glove finger " + j,
-      [
-        [y, 91, 111, 128, 3],
-        [y + 5, 88, 122, 128, 12],
-        [y + 15, 88, 125, 128, 17],
-        [y + 25, 88, 121, 128, 12],
-        [y + 28, 94, 114, 128, 4],
-      ],
-      0.8,
-      0.55,
-    );
-  }
-  sculpt("Right sleeve", [
-    [236, 315, 390, -19, 11],
-    [242, 312, 405, -19, 28],
-    [275, 310, 419, -19, 32],
-    [298, 317, 366, -19, 12],
-  ]);
-  sculpt(
-    "Tool belt",
-    [
-      [346, 96, 331, 0, 102],
-      [351, 90, 333, 0, 111],
-      [382, 91, 332, 0, 111],
-      [389, 103, 320, 0, 100],
-    ],
-    0.35,
-    0.6,
-  );
-  for (const [x, y, w] of [
-    [80, 341, 41],
-    [135, 338, 37],
-    [209, 344, 49],
-    [275, 326, 40],
-    [317, 337, 34],
-  ]) {
-    const z = x < 100 || x > 315 ? 53 : 121;
-    sculpt(
-      "Tool belt fitting " + x,
-      [
-        [y, x + 6, x + w - 6, z, 4],
-        [y + 5, x, x + w, z, 19],
-        [y + 57, x, x + w, z, 20],
-        [y + (w === 40 || x === 80 ? 74 : 61), x + 3, x + w - 3, z, 11],
-      ],
-      0.36,
-      0.54,
-    );
-  }
-  for (let i = 0; i < 2; i++) {
-    const x = i ? 269 : 155,
-      t = i ? 1 : -1;
-    sculpt("Leg " + i, [
-      [401, x - 48, x + 47, 0, 45],
-      [437, x - 44, x + 45, 0, 43],
-      [449, x - 36, x + 34, 0, 34],
-      [525, x + t * 16 - 29, x + t * 16 + 30, 0, 33],
-      [567, x + t * 18 - 27, x + t * 18 + 27, 0, 29],
-    ]);
-  }
-  sculpt(
-    "Left boot",
-    [
-      [523, 113, 146, 16, 10],
-      [531, 99, 173, 16, 44],
-      [551, 95, 179, 18, 49],
-      [575, 92, 177, 24, 55],
-      [599, 76, 179, 31, 68],
-      [620, 55, 181, 44, 91],
-      [643, 50, 176, 46, 94],
-      [658, 49, 151, 55, 75],
-      [666, 74, 124, 60, 27],
-    ],
-    0.66,
-    0.58,
-  );
-  sculpt(
-    "Right boot",
-    [
-      [514, 275, 304, 0, 12],
-      [522, 234, 313, 0, 45],
-      [552, 233, 312, 0, 45],
-      [574, 227, 319, 10, 59],
-      [588, 228, 347, 25, 78],
-      [606, 227, 364, 34, 84],
-      [629, 248, 364, 35, 80],
-      [640, 284, 351, 36, 32],
-    ],
-    0.68,
-    0.56,
-  );
-  const sack = [
-    [247, 386, 616, 32, 6],
-    [254, 346, 619, 32, 10],
-    [278, 346, 615, 32, 14],
-    [309, 355, 607, 32, 44],
-    [345, 362, 605, 32, 62],
-  ];
-  for (let y = 365; y < 640; y += 9)
-    sack.push([
+      paint(color),
+      0,
       y,
-      364 + 5 * Math.sin((y - 340) / 96),
-      605 - 3 * Math.sin((y - 340) / 96),
-      32,
-      68 + 4 * Math.sin(y / 44),
-    ]);
-  sack.push(
-    [651, 355, 618, 32, 42],
-    [669, 340, 633, 32, 9],
-    [674, 485, 631, 32, 4],
-  );
-  sculpt(
-    "Ready Plaster 40 kg",
-    sack,
-    0.43,
-    0.8,
-    (x, y) => Math.sin(x / 7 + y / 15) * 2,
-  );
-  sculpt(
-    "Resting glove",
-    [
-      [208, 418, 453, 61, 6],
-      [214, 399, 471, 61, 21],
-      [225, 387, 492, 61, 31],
-      [244, 377, 500, 61, 37],
-      [254, 380, 493, 61, 26],
-    ],
-    0.95,
-    0.58,
-  );
-  for (const [x, y, w] of [
-    [389, 262, 14],
-    [434, 275, 14],
-    [462, 272, 14],
-    [487, 254, 12],
-  ]) {
-    sculpt(
-      "Resting finger " + x,
-      [
-        [225, x - w, x + 3, 95, 7],
-        [234, x - w, x + w - 3, 97, 15],
-        [y - 10, x - w + 1, x + w, 99, 13],
-        [y - 3, x - w + 5, x + w - 3, 99, 9],
-        [y, x - 3, x + 4, 99, 3],
-      ],
-      0.9,
-      0.52,
+      z,
     );
   }
-  function resize() {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
-    renderer.setSize(host.clientWidth, host.clientHeight, false);
-    draw();
+  lip(0x50372e, 1.595, 0.005, 0.632, 0.185, 0.77);
+  lip(0x180e10, 1.562, 0.029, 0.592, 0.174, 0.694);
+  lip(0xfff8ed, 1.525, 0.054, 0.507, 0.157, 0.29);
+  oval(face, paint(0xee3440), 0, 1.125, 0.063, 0.219, 0.064, 0.013);
+  // Hard hat dome, rolled brim, raised moulded ridges and rear adjuster.
+  const hat = group(upper, 0, 2.805, 0);
+  mesh(
+    hat,
+    new T.SphereGeometry(1, 56, 28, 0, Math.PI * 2, 0, Math.PI / 2),
+    orange,
+  ).scale.set(1.14, 1.025, 0.985);
+  cylinder(hat, orange, 0, 0.047, 0, 1.165, 0.15, 1.19).scale.z = 0.88;
+  oval(hat, orange, 0, 0, 0.13, 1.257, 0.08, 1.191);
+  for (const s of [-1, 0, 1]) {
+    const line = [];
+    for (let i = 0; i <= 22; i++) {
+      let a = (Math.PI * i) / 22,
+        b = s * 0.49;
+      line.push([
+        b,
+        (1 - b * b * 0.78) ** 0.5 * Math.sin(a) * 1.02,
+        0.976 * (1 - b * b * 0.78) ** 0.5 * Math.cos(a),
+      ]);
+    }
+    tube(hat, orange, line, s ? 0.044 : 0.081);
   }
-  function draw() {
-    renderer.render(scene, cam);
+  box(hat, black, 0, -0.1, -0.825, 1.09, 0.156, 0.12);
+  cylinder(hat, rubber, 0, -0.106, -0.917, 0.14, 0.109).rotation.x =
+    Math.PI / 2;
+  box(hat, steel, 0, -0.106, -0.978, 0.15, 0.039, 0.016);
+  // Rear identification stencil
+  const decal = canvasMap(512, 410, (ctx) => {
+    ctx.drawImage(logo, 126, 10, 260, 238);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#30251e";
+    ctx.font = '900 76px "Barlow Condensed", sans-serif';
+    ctx.fillText("UNIVERSAL", 256, 323);
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText("SINCE 1999", 256, 372);
+  });
+  const badge = mesh(
+    upper,
+    new T.PlaneGeometry(1.48, 1.185),
+    new T.MeshStandardMaterial({
+      map: decal,
+      transparent: true,
+      depthWrite: false,
+    }),
+    0,
+    1.76,
+    -0.743,
+  );
+  badge.rotation.y = Math.PI;
+  badge.castShadow = false;
+  box(upper, leather, 0, 0.36, 0, 2.34, 0.397, 1.61, 0.148);
+  box(upper, steel, 0, 0.36, 0.842, 0.536, 0.49, 0.12, 0.04);
+  box(upper, leather, 0, 0.36, 0.906, 0.398, 0.342, 0.03);
+  box(upper, steel, 0.17, 0.36, 0.94, 0.225, 0.038, 0.049);
+  for (const s of [-1, 1]) {
+    for (const [x, z, a] of [
+      [s * 0.735, 0.864, 0],
+      [1.18 * s, 0, (s * Math.PI) / 2],
+      [s * 0.69, -0.852, Math.PI],
+    ]) {
+      const pouch = group(upper, x, 0.31, z);
+      pouch.rotation.y = a;
+      box(pouch, leather, 0, 0, 0, 0.458, 0.673, 0.252, 0.072);
+      box(pouch, tan, 0, 0.126, 0.09, 0.46, 0.287, 0.168, 0.055);
+      box(pouch, leather, 0, 0.036, 0.178, 0.153, 0.205, 0.054);
+      oval(pouch, steel, 0, 0.013, 0.218, 0.045, 0.046, 0.023);
+    }
+    box(upper, tan, s * 0.362, 0.364, -0.82, 0.13, 0.471, 0.076);
+    const leg = group(worker, 0.65 * s, 0, 0);
+    cylinder(leg, stoneMix, 0, 1.767, 0, 0.395, 1.46, 0.309).rotation.z =
+      0.1 * s;
+    box(leg, stoneMix, -s * 0.07, 2.403, 0, 1.035, 0.608, 1.375, 0.2);
+    const boot = group(leg, 0.101 * s, 0, 0);
+    boot.rotation.y = 0.26 * s;
+    box(boot, black, 0, 0.173, 0.213, 0.91, 0.235, 1.568, 0.115);
+    for (let j = 0; j < 7; j++)
+      box(
+        boot,
+        rubber,
+        0,
+        0.065,
+        -0.438 + j * 0.221,
+        0.889,
+        0.113,
+        0.136,
+        0.024,
+      );
+    box(boot, tan, 0, 0.466, 0.226, 0.894, 0.557, 1.501, 0.237);
+    oval(boot, tan, 0, 0.519, 0.621, 0.448, 0.31, 0.438);
+    box(boot, tan, 0, 0.868, -0.086, 0.81, 0.986, 0.887, 0.202);
+    box(boot, rubber, 0, 1.255, -0.106, 0.879, 0.238, 0.903, 0.107);
+    box(boot, tan, 0, 1.139, 0.356, 0.551, 0.498, 0.153, 0.083);
+    box(boot, black, 0, 1.264, 0.442, 0.298, 0.096, 0.032);
+    box(boot, leather, 0, 0.833, -0.532, 0.164, 0.736, 0.065);
+    for (let j = 0; j < 3; j++)
+      for (const sign of [-1, 1]) {
+        const y = 0.786 + j * 0.126,
+          z = 0.551 - j * 0.061;
+        oval(boot, steel, 0.229 * sign, y, z, 0.053, 0.057, 0.057);
+        tube(
+          boot,
+          black,
+          [
+            [0.23 * sign, y, z + 0.052],
+            [0, y + 0.045, z + 0.103],
+            [-0.23 * sign, y + 0.121, z],
+          ],
+          0.023,
+        );
+      }
   }
-  resize();
-  host.append(canvas);
-  host.querySelector("img").hidden = true;
+  const arms = [];
+  for (const s of [-1, 1]) {
+    const arm = group(upper, s * 1.0, 1.328, 0);
+    arms.push(arm);
+    const elbow = [s * 0.64, -0.16, 0.095],
+      wrist = s < 0 ? [-0.62, 0.015, 0.99] : [1.166, 0.155, 0.12];
+    tube(arm, stoneMix, [[0, 0, 0], elbow, wrist], 0.281);
+    oval(arm, stoneMix, ...elbow, 0.286, 0.286, 0.286);
+    const glove = group(arm, ...wrist);
+    if (s < 0) {
+      cylinder(glove, leather, 0, -0.141, -0.174, 0.382, 0.214).rotation.x =
+        Math.PI / 2;
+      oval(glove, black, 0, 0.008, 0.045, 0.38, 0.477, 0.35);
+      for (let i = 0; i < 3; i++)
+        oval(glove, gold, 0.137, 0.245 - i * 0.225, 0.308, 0.264, 0.13, 0.191);
+      oval(glove, gold, -0.096, 0.497, 0.149, 0.151, 0.358, 0.148).rotation.z =
+        0.22;
+    } else {
+      cylinder(glove, leather, -0.193, -0.015, 0, 0.302, 0.19).rotation.z =
+        Math.PI / 2;
+      oval(glove, black, 0.121, 0.003, 0, 0.45, 0.255, 0.46);
+      for (let i = 0; i < 4; i++) {
+        const x = i * 0.208 - 0.183;
+        oval(glove, gold, x, -0.076, 0.36, 0.119, 0.155, 0.332);
+        oval(glove, gold, x, -0.251, 0.623, 0.119, 0.239, 0.128);
+      }
+      oval(glove, gold, 0.321, -0.127, -0.379, 0.177, 0.17, 0.221);
+    }
+  }
+  return { worker, upper, arms, eyes, pupils };
+}
+
+function makeBag(scene, art) {
+  const bag = group(scene, 1.817, 2.064, 0.095);
+  const geo = new T.BoxGeometry(2.5, 4.095, 1.15, 40, 42, 8);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i) / 1.25,
+      y = pos.getY(i) / 2.048,
+      z = pos.getZ(i) / 0.575;
+    const seam = Math.abs(y) ** 8;
+    pos.setX(i, x * (1.213 + 0.173 * seam + 0.026 * Math.sin(y * 8)));
+    pos.setZ(
+      i,
+      z *
+        ((0.709 - 0.29 * x ** 6) * (1 - 0.97 * seam) +
+          0.014 * Math.sin(21 * x + 13 * y) +
+          0.033 * seam * Math.cos(52 * x)),
+    );
+  }
+  geo.computeVertexNormals();
+  const grey = paint(0xafaead),
+    red = paint(0xe12321),
+    paper = paint(0xfffdfa);
+  const front = canvasMap(470, 810, (ctx) => {
+    ctx.drawImage(art, 369, 281, 231, 386, 0, 49, 470, 761);
+    ctx.fillStyle = "#faf9f8";
+    ctx.fillRect(0, 0, 470, 49);
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = "#dedad7";
+      ctx.fillRect(0, i * 6, 470, 2);
+    }
+  });
+  mesh(bag, geo, [
+    grey,
+    grey,
+    paper,
+    red,
+    new T.MeshStandardMaterial({ map: front }),
+    paper,
+  ]);
+  return bag;
+}
+export async function mount(host, button, reduce) {
+  const view = studio(7.48, 7.48, 3.31);
+  if (!view) return;
+  const { scene, canvas, attach, draw } = view;
+  const art = host.querySelector("img"),
+    logo = document.querySelector(".brand img");
+  await Promise.all([art.decode(), logo.decode(), document.fonts.ready]);
+  const { worker, upper, eyes, pupils, arms } = buildWorker(scene, logo);
+  const bag = makeBag(scene, art);
+  const rig = group(scene, 0, 3.31, 0);
+  rig.add(worker);
+  worker.position.y = -3.31;
+  const dialog = document.querySelector("#viewer");
+  const stage = dialog.querySelector(".turntable");
+  const zoom = dialog.querySelector("input");
+  const inspect = document.querySelector("#inspect");
+  inspect.hidden = false;
+  let pitch = 0;
+  function resetCamera() {
+    view.cam.zoom = +zoom.value;
+    view.cam.updateProjectionMatrix();
+    wake();
+  }
+  zoom.oninput = resetCamera;
+  inspect.onclick = () => {
+    dialog.showModal();
+    document.documentElement.classList.add("inspecting");
+    bag.visible = false;
+    scroll = 0;
+    pitch = 0;
+    yaw = 0;
+    zoom.value = 1;
+    resetCamera();
+    turn(0);
+    attach(stage, 5.94);
+    canvas.focus({ preventScroll: true });
+  };
+  dialog.querySelector(".dismiss").onclick = () => dialog.close();
+  dialog.onclose = () => {
+    document.documentElement.classList.remove("inspecting");
+    bag.visible = true;
+    pitch = 0;
+    zoom.value = 1;
+    resetCamera();
+    turn(0);
+    yaw = 0;
+    attach(host);
+    window.dispatchEvent(new Event("scroll"));
+    inspect.focus({ preventScroll: true });
+  };
+  dialog.querySelectorAll("[data-angle]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const desired = (Number(b.dataset.angle) * Math.PI) / 180;
+        pitch = 0;
+        turn(desired + tau * Math.round((yaw - desired) / tau));
+      }),
+  );
+  attach(host);
+  art.hidden = true;
   button.hidden = false;
-  new ResizeObserver(resize).observe(host);
-  let start = 0,
+  canvas.tabIndex = 0;
+  canvas.setAttribute("role", "group");
+  canvas.setAttribute(
+    "aria-label",
+    "3D Universal mascot. Drag horizontally or use the left and right arrows to turn. Home returns to the front.",
+  );
+  let yaw = 0,
     target = 0,
-    drag = false,
-    frame = 0,
-    tilt = 0;
-  function tick() {
-    root.rotation.y += (target - root.rotation.y) * (reduce ? 1 : 0.15);
-    hat.rotation.z += (tilt - hat.rotation.z) * 0.18;
+    drag = null,
+    velocity = 0,
+    scroll = 0,
+    raf = 0,
+    last = 0,
+    gaze = 0,
+    blink = 0;
+  const tau = 2 * Math.PI;
+  function update(time) {
+    raf = 0;
+    const dt = Math.min(0.05, (time - last) / 1000);
+    last = time;
+    if (!drag) {
+      target += velocity * dt;
+      velocity *= Math.exp(-6 * dt);
+    }
+    const angle = target + scroll * tau;
+    yaw += (angle - yaw) * (reduce ? 1 : 1 - Math.exp(-(drag ? 32 : 13) * dt));
+    const halfTurn = Math.abs(Math.sin(yaw / 2)),
+      lift = Math.min(1, halfTurn * 5);
+    worker.rotation.y = yaw + (dialog.open ? 0 : 0.065);
+    rig.rotation.x = pitch;
+    if (dialog.open) {
+      for (const b of dialog.querySelectorAll("[data-angle]")) {
+        b.setAttribute(
+          "aria-pressed",
+          Math.cos(yaw - (Number(b.dataset.angle) * Math.PI) / 180) > 0.994,
+        );
+      }
+    }
+    worker.position.x = dialog.open ? 0 : -1.06 + 0.29 * halfTurn ** 3;
+    worker.position.y = -3.31 + 0.085 * Math.sin(scroll * Math.PI);
+    upper.rotation.z = -0.052 * Math.sin(scroll * tau);
+    arms[1].rotation.z =
+      (dialog.open ? 0.06 : 0.32 * lift) +
+      0.24 * Math.sin(Math.PI * scroll) ** 2;
+    arms[0].rotation.z = -0.26 * Math.sin(scroll * Math.PI) ** 2;
+    bag.rotation.y = -0.065 - 0.16 * Math.sin(scroll * Math.PI);
+    bag.position.x = 1.817 + lift * 0.186;
+    for (const eye of eyes) eye.scale.y = 1 - 0.93 * blink;
+    for (const [i, p] of pupils.entries())
+      p.position.x = (i ? -0.035 : 0.035) + gaze * 0.048;
     draw();
-    frame =
-      Math.abs(root.rotation.y - target) + Math.abs(hat.rotation.z - tilt) >
-      0.001
-        ? requestAnimationFrame(tick)
-        : 0;
+    if (Math.abs(angle - yaw) > 0.001 || Math.abs(velocity) > 0.004) wake();
   }
-  function turn(angle) {
-    target = Math.max(-0.19, Math.min(0.19, angle));
-    tilt = reduce ? 0 : target * 0.055;
-    if (!frame) tick();
+  function wake() {
+    if (!raf) raf = requestAnimationFrame(update);
   }
+  function turn(n) {
+    velocity = 0;
+    target = n;
+    wake();
+  }
+  button.onclick = () =>
+    turn((Math.round(target / (Math.PI / 2) + 1) * Math.PI) / 2);
+  canvas.onkeydown = (e) => {
+    if (["ArrowRight", "ArrowLeft", "Home"].includes(e.key)) {
+      e.preventDefault();
+      turn(
+        e.key === "Home"
+          ? -scroll * tau
+          : target + ((e.key === "ArrowLeft" ? -1 : 1) * Math.PI) / 2,
+      );
+    }
+  };
   canvas.onpointerdown = (e) => {
-    start = e.clientX;
-    drag = true;
     canvas.setPointerCapture(e.pointerId);
+    velocity = 0;
+    drag = { x: e.clientX, y: e.clientY, time: e.timeStamp, v: 0 };
   };
   canvas.onpointermove = (e) => {
-    if (drag) turn((e.clientX - start) * 0.002);
-    else if (!reduce) turn((e.offsetX / host.clientWidth - 0.5) * 0.22);
+    if (drag) {
+      const step = ((e.clientX - drag.x) * tau) / canvas.clientWidth;
+      if (dialog.open)
+        pitch = T.MathUtils.clamp(
+          pitch + (e.clientY - drag.y) * 0.005,
+          -0.54,
+          0.61,
+        );
+      drag.y = e.clientY;
+      drag.v = (step * 1000) / Math.max(12, e.timeStamp - drag.time);
+      drag.x = e.clientX;
+      drag.time = e.timeStamp;
+      target += step;
+      wake();
+    } else if (!reduce) {
+      gaze = (2 * e.offsetX) / canvas.clientWidth - 1;
+      wake();
+    }
   };
-  canvas.onlostpointercapture = canvas.onpointerleave = () => {
-    drag = false;
-    turn(0);
-  };
-  button.onclick = () => {
-    turn(-0.19);
-    setTimeout(() => turn(0.19), 650);
-    setTimeout(() => turn(0), 1400);
+  canvas.onlostpointercapture = (e) => {
+    if (drag && !reduce && e.timeStamp - drag.time < 90)
+      velocity = T.MathUtils.clamp(drag.v, -4, 4);
+    drag = null;
+    wake();
   };
   if (!reduce) {
-    root.rotation.y = -0.19;
-    turn(0);
+    const sync = () => {
+      if (dialog.open) return;
+      const r = host.parentElement.getBoundingClientRect();
+      const next = T.MathUtils.clamp(
+        (scrollY - Math.max(0, r.top + scrollY - innerHeight * 0.22)) /
+          (r.height * 0.84),
+        0,
+        1,
+      );
+      if (next !== scroll) {
+        scroll = next;
+        wake();
+      }
+    };
+    addEventListener("scroll", sync, { passive: true });
+    addEventListener("resize", sync);
+    sync();
+    setInterval(() => {
+      if (document.hidden || host.getBoundingClientRect().bottom < 0) return;
+      blink = 1;
+      wake();
+      setTimeout(() => {
+        blink = 0;
+        wake();
+      }, 118);
+    }, 4800);
   }
   canvas.onwebglcontextlost = () => {
     canvas.hidden = true;
+    art.hidden = false;
     button.hidden = true;
-    host.querySelector("img").hidden = false;
+    inspect.hidden = true;
+    dialog.close();
   };
+  wake();
 }
