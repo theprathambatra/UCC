@@ -12,7 +12,7 @@ import {
   canvasMap,
 } from "./studio.js";
 
-function buildWorker(scene, logo) {
+export function buildWorker(scene, logo) {
   const worker = group(scene, -1.06, 0, 0);
   const stoneMix = stone(0xc5b8a7),
     black = paint(0x191718, 0.48),
@@ -212,7 +212,7 @@ function buildWorker(scene, logo) {
       oval(glove, gold, 0.321, -0.127, -0.379, 0.177, 0.17, 0.221);
     }
   }
-  return { worker, upper, arms, eyes, pupils };
+  return { worker, upper, arms, eyes, pupils, hat };
 }
 
 function makeBag(scene, art) {

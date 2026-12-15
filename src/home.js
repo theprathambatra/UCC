@@ -3,6 +3,7 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@fontsource-variable/manrope";
 import "./home.css";
 import "./center.css";
+import "./chapters.css";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -126,7 +127,7 @@ if (!reduce) {
       )
       .to("h1", { opacity: 0, duration: 0.28 }, 0.16)
       .to(
-        ".headline .label,.headline .cta,.floor",
+        ".headline .label,.headline .cta,.floor,.hello",
         { autoAlpha: 0, duration: 0.18 },
         0,
       )
@@ -187,12 +188,18 @@ if (!reduce) {
     scrollTrigger: scrub(".story", "top 67%", "bottom 94%"),
   });
   all(".tools a").forEach((a, i) =>
-    gsap.fromTo(a, {
-      xPercent: i % 2 ? 14 : -14,
-      opacity: 0,
-    }, {xPercent:0, opacity:1,
-      scrollTrigger: scrub(a, "top 99%", "top 76%"),
-    }),
+    gsap.fromTo(
+      a,
+      {
+        xPercent: i % 2 ? 14 : -14,
+        opacity: 0,
+      },
+      {
+        xPercent: 0,
+        opacity: 1,
+        scrollTrigger: scrub(a, "top 99%", "top 76%"),
+      },
+    ),
   );
   gsap.from(".big", {
     yPercent: 24,
@@ -311,3 +318,189 @@ const observer = new IntersectionObserver(
   { rootMargin: "350px" },
 );
 observer.observe(host);
+
+import { coverage } from "./coverage.js";
+let greet;
+import("./foreman.js")
+  .then((m) => m.foreman(reduce))
+  .then((fn) => (greet = fn))
+  .catch(() => $("#peek").classList.add("unavailable"));
+function choice(group, action) {
+  const buttons = all(group + " button");
+  buttons.forEach(
+    (button, index) =>
+      (button.onclick = () => {
+        buttons.forEach((b) => b.setAttribute("aria-pressed", b === button));
+        action(index);
+      }),
+  );
+}
+const jobs = [
+  [
+    "Use Ready Plaster to level brick or block walls before finishing.",
+    "Estimate bags",
+    "#estimate",
+  ],
+  [
+    "Choose a tile adhesive by tile size, material and the surface underneath.",
+    "Ask about adhesives",
+    "mailto:sales@chemuniversal.in?subject=Tile%20adhesive%20selection&body=Tile%20size%3A%20%0ATile%20material%3A%20%0ASurface%3A%20",
+  ],
+  [
+    "Use tile grout to fill the joints. See how a contrasting shade frames each tile.",
+    "Try the grout studio",
+    "#finish",
+  ],
+];
+choice(".jobs", (i) => {
+  greet?.();
+  const [copy, label, url] = jobs[i];
+  $(".advice p").textContent = copy;
+  const a = $(".advice a");
+  a.firstChild.textContent = label + " ";
+  a.href = url;
+  if (!reduce)
+    gsap.fromTo(
+      ".advice",
+      { y: 12, opacity: 0.2 },
+      { opacity: 1, y: 0, overwrite: true, duration: 0.32 },
+    );
+});
+const wall = $(".wall"),
+  slider = $(".wall input");
+for (let i = 0; i < 72; i++) {
+  const tile = document.createElement("i");
+  tile.style.filter =
+    "brightness(" + (0.87 + (0.23 * (Math.sin(i * 312.8) + 1)) / 2) + ")";
+  $(".tiles").append(tile);
+  $(".contrast").append(tile.cloneNode());
+}
+let manual = false;
+function compare(value) {
+  slider.value = value;
+  wall.style.setProperty("--split", slider.value + "%");
+}
+slider.oninput = () => {
+  manual = true;
+  compare(slider.value);
+};
+choice(".shades", (i) => {
+  wall.dataset.shade = i;
+  $("#finish .under").href =
+    "mailto:sales@chemuniversal.in?subject=Grout%20for%20" +
+    ["jade", "chalk", "clay"][i] +
+    "%20coloured%20tiles";
+});
+let brick = false;
+const input = $(".measure input"),
+  range = $(".measure input[type=range]"),
+  quote = $("#estimate .cta"),
+  count = $("#estimate output");
+function estimate() {
+  const area = input.valueAsNumber;
+  const { bags, rate } = coverage(area, brick);
+  const valid = input.validity.valid;
+  const result = valid
+    ? bags
+    : input.validity.rangeOverflow
+      ? "Max 1,000,000 sq ft"
+      : "Enter an area";
+  if (count.value !== result) {
+    count.value = result;
+    if (!reduce)
+      gsap.fromTo(count, { y: 10 }, { y: 0, duration: 0.28, overwrite: true });
+  }
+  $("#estimate small").textContent = rate + ". Actual coverage varies by site.";
+  const body =
+    "Please quote for " +
+    bags +
+    " of Ready Plaster for " +
+    area +
+    " sq ft of " +
+    (brick ? "clay brick" : "AAC block") +
+    " at 10 mm thickness.";
+  quote.href =
+    "mailto:sales@chemuniversal.in?subject=Ready%20Plaster%20quote" +
+    (valid ? "&body=" + encodeURIComponent(body) : "");
+  if (valid) {
+    range.max = Math.max(5000, Math.ceil(area));
+    range.value = area;
+  }
+}
+choice(".base", (i) => {
+  brick = i === 1;
+  estimate();
+});
+input.oninput = estimate;
+range.oninput = () => {
+  input.value = range.value;
+  estimate();
+};
+estimate();
+if (!reduce) {
+  for (const section of all(".chapter")) {
+    gsap.fromTo(
+      section.querySelector("h3"),
+      { yPercent: 45, scale: 0.8 },
+      {
+        scale: 1,
+        yPercent: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top 96%",
+          end: "top 44%",
+          scrub: true,
+        },
+      },
+    );
+  }
+  gsap.fromTo(
+    ".wall",
+    { clipPath: "inset(9% 18%)" },
+    {
+      clipPath: "inset(0% 0%)",
+      scrollTrigger: {
+        trigger: wall,
+        start: "top bottom",
+        end: "top 48%",
+        scrub: true,
+      },
+    },
+  );
+  ScrollTrigger.create({
+    trigger: wall,
+    start: "top bottom",
+    end: "top 34%",
+    onUpdate: (s) => {
+      if (!manual) compare(84 - 34 * s.progress);
+    },
+  });
+  gsap.fromTo(
+    ".dial",
+    { scaleX: 0.6 },
+    {
+      scaleX: 1.12,
+      ease: "none",
+      scrollTrigger: {
+        trigger: "#guide",
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true,
+      },
+    },
+  );
+  gsap.fromTo(
+    ".measure",
+    { scaleX: 0.7 },
+    {
+      scaleX: 1,
+      scrollTrigger: {
+        trigger: "#estimate",
+        start: "top bottom",
+        end: "top 26%",
+        scrub: true,
+      },
+    },
+  );
+}

@@ -1,3 +1,4 @@
+import { coverage } from "./coverage.js";
 import "@fontsource-variable/manrope";
 import "@fontsource/barlow-condensed/latin-900.css";
 import "@fontsource/barlow-condensed/latin-700.css";
@@ -48,17 +49,12 @@ ${building(1340, 398, 183, 18)}${building(1245, 636, 135, 10)}${building(579, 66
 </svg>`;
 const form = $("form");
 function calc() {
-  const area = form.querySelector("input[type=number]").valueAsNumber,
-    [min, max] = $("select").selectedIndex ? [13, 14] : [18, 20];
-  const low = Math.ceil(area / max),
-    high = Math.ceil(area / min);
-  $("output").value =
-    area > 0 && isFinite(area)
-      ? (low === high ? low : low + "–" + high) +
-        (high === 1 ? " bag" : " bags")
-      : "Enter an area";
-  $("#rate").textContent =
-    min + "–" + max + " sq ft per 40 kg bag at 10 mm thickness";
+  const { bags, rate } = coverage(
+    form.querySelector("input[type=number]").valueAsNumber,
+    $("select").selectedIndex,
+  );
+  $("output").value = bags;
+  $("#rate").textContent = rate + " at 10 mm thickness";
 }
 form.oninput = calc;
 form.onsubmit = (e) => e.preventDefault();
@@ -112,9 +108,13 @@ if (!reduce) {
 // Resolve links from the homepage after the guide, fonts and pin distances settle.
 const destination = document.getElementById(location.hash.slice(1));
 if (destination) {
-  window.addEventListener("load", async () => {
-    await document.fonts.ready;
-    ScrollTrigger.refresh();
-    destination.scrollIntoView({ behavior: "instant", block: "start" });
-  }, {once: true});
+  window.addEventListener(
+    "load",
+    async () => {
+      await document.fonts.ready;
+      ScrollTrigger.refresh();
+      destination.scrollIntoView({ behavior: "instant", block: "start" });
+    },
+    { once: true },
+  );
 }

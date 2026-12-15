@@ -14,10 +14,10 @@
     />
     <link rel="icon" href="./mark.png" />
     <link rel="preload" href="./monument.webp" as="image" />
-    <script type="module" crossorigin src="./assets/index-C2_VFBG4.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/ScrollTrigger-yzf-7Bkv.js">
-    <link rel="stylesheet" crossorigin href="./assets/ScrollTrigger-Q8Q65Pb5.css">
-    <link rel="stylesheet" crossorigin href="./assets/index-DfalQvqL.css">
+    <script type="module" crossorigin src="./assets/index-BAso7XFx.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/coverage-UChH8aGk.js">
+    <link rel="stylesheet" crossorigin href="./assets/coverage-Q8Q65Pb5.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-Doqx63xI.css">
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -53,7 +53,8 @@
               ></a
             >
             <nav aria-label="Main">
-              <a href="#products">Products</a><a href="#about">Our story</a
+              <a href="#products">Products</a><a href="#guide">Finder</a
+              ><a href="#finish">Grout studio</a><a href="#about">Our story</a
               ><a href="#resources">Resources</a>
             </nav>
             <a href="#contact" class="contact"
@@ -92,6 +93,13 @@
               >Sound off
             </button>
           </div>
+          <a
+            href="#guide"
+            class="hello"
+            aria-label="Meet the 3D mascot and find a product"
+            ><span>Find a product ↘</span>
+            <div id="peek"></div
+          ></a>
           <div class="passage" aria-hidden="true">
             <span>Product</span><span>range</span>
           </div>
@@ -101,8 +109,8 @@
         <div class="lab">
           <div class="bar">
             <h2 class="label"><i></i>Product range</h2>
-            <a class="label skip" href="#about"
-              >Skip to story <svg><use href="#arrow" /></svg
+            <a class="label skip" href="#guide"
+              >Product finder <svg><use href="#arrow" /></svg
             ></a>
           </div>
           <div class="explorer">
@@ -171,6 +179,65 @@
           </div>
         </div>
       </section>
+      <section id="guide" class="chapter">
+        <h2 class="label"><i></i>Product finder</h2>
+        <h3>What’s the job?</h3>
+        <div class="platform">
+          <div class="dial" aria-hidden="true"></div>
+          <div id="foreman">
+            <img src="./cover.webp" alt="Universal mascot with Ready Plaster" />
+          </div>
+          <div class="spin" hidden>
+            <button aria-label="Rotate mascot left">↶</button
+            ><button class="reset" aria-label="Face forward">
+              Drag to turn · Tap the hat</button
+            ><button aria-label="Rotate mascot right">↷</button>
+          </div>
+        </div>
+        <div class="options jobs" aria-label="Select a job" role="group">
+          <button aria-pressed="true">Plaster a wall</button
+          ><button aria-pressed="false">Fix tiles</button
+          ><button aria-pressed="false">Fill joints</button>
+        </div>
+        <div class="advice" aria-live="polite">
+          <p>
+            Use Ready Plaster to level brick or block walls before finishing.
+          </p>
+          <a class="under" href="#estimate"
+            >Estimate bags <svg><use href="#arrow" /></svg
+          ></a>
+        </div>
+      </section>
+      <section id="finish" class="chapter">
+        <h2 class="label"><i></i>Grout studio</h2>
+        <h3>See the difference.</h3>
+        <p>Drag across the wall to see how the grout changes the pattern.</p>
+        <div class="wall">
+          <div class="tiles"></div>
+          <div class="tiles contrast"></div>
+          <div class="light"></div>
+          <div class="seam"><b>‹ ›</b></div>
+          <span>Matching</span><span>Contrasting</span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label="Portion with matching grout"
+          />
+        </div>
+        <div class="options shades" role="group" aria-label="Tile colour">
+          <button aria-pressed="true"><i></i>Jade</button
+          ><button aria-pressed="false"><i></i>Chalk</button
+          ><button aria-pressed="false"><i></i>Clay</button>
+        </div>
+        <small>Colour study only. Confirm shades with a physical sample.</small>
+        <a
+          class="under"
+          href="mailto:sales@chemuniversal.in?subject=Grout%20sample"
+          >Ask about grout <svg><use href="#out" /></svg
+        ></a>
+      </section>
       <section id="about">
         <div class="architecture">
           <img
@@ -206,6 +273,44 @@
             ></a>
           </div>
         </div>
+      </section>
+      <section id="estimate" class="chapter">
+        <h2 class="label"><i></i>Ready Plaster calculator</h2>
+        <h3>How many bags?</h3>
+        <p>Estimate a 10 mm coat for your wall.</p>
+        <div class="options base" role="group" aria-label="Wall material">
+          <button aria-pressed="true">AAC block</button
+          ><button aria-pressed="false">Clay brick</button>
+        </div>
+        <div class="measure">
+          <label
+            >Wall area
+            <input
+              type="number"
+              value="500"
+              min="0.01"
+              step="any"
+              max="1000000"
+              required
+            />
+            sq ft</label
+          >
+          <input
+            type="range"
+            min="1"
+            max="5000"
+            step="1"
+            value="500"
+            aria-label="Adjust wall area in square feet"
+          />
+        </div>
+        <output aria-live="polite">25–28 bags</output>
+        <small
+          >18–20 sq ft per 40 kg bag. Actual coverage varies by site.</small
+        >
+        <a class="cta" href="mailto:sales@chemuniversal.in"
+          >Request a quote <svg><use href="#out" /></svg
+        ></a>
       </section>
       <section id="resources">
         <h2 class="label"><i></i>Site resources</h2>
