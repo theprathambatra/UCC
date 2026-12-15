@@ -2,6 +2,8 @@ import "@fontsource/anton/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@fontsource-variable/manrope";
 import "./home.css";
+import "./center.css";
+import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
@@ -76,10 +78,19 @@ document.addEventListener("visibilitychange", () => {
 import("./monument.js")
   .then(({ start }) => start($(".vista"), reduce, rumble))
   .catch(console.warn);
+const smooth =
+  !reduce && matchMedia("(pointer:fine)").matches
+    ? new Lenis({ lerp: 0.12, smoothWheel: true, anchors: true })
+    : null;
+if (smooth) {
+  document.documentElement.style.scrollBehavior = "auto";
+  smooth.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((time) => smooth.raf(time * 1000));
+}
 if (!reduce) {
   gsap.from("h1 b", {
-    yPercent: 109,
-    stagger: 0.105,
+    yPercent: 110,
+    stagger: 0.09,
     duration: 1.05,
     ease: "power4.out",
   });
@@ -90,66 +101,111 @@ if (!reduce) {
     duration: 0.7,
     ease: "power2.out",
   });
-  gsap.to(".headline", {
-    opacity: 0,
-    scrollTrigger: {
-      trigger: ".opening",
-      start: "top top",
-      end: "68% top",
-      scrub: true,
-    },
+  const scrub = (trigger, start, end) => ({
+    trigger,
+    start,
+    end,
+    scrub: true,
+    invalidateOnRefresh: true,
+  });
+  gsap.matchMedia().add("(min-height:631px)", () => {
+    const tunnel = gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: scrub(".opening", "top top", "bottom bottom"),
+    });
+    tunnel
+      .to(
+        "h1 span:first-child",
+        { xPercent: -110, yPercent: -65, rotation: -9, duration: 0.58 },
+        0,
+      )
+      .to(
+        "h1 span:last-child",
+        { xPercent: 110, yPercent: -65, rotation: 9, duration: 0.58 },
+        0,
+      )
+      .to("h1", { opacity: 0, duration: 0.28 }, 0.16)
+      .to(
+        ".headline .label,.headline .cta,.floor",
+        { autoAlpha: 0, duration: 0.18 },
+        0,
+      )
+      .to("header", { yPercent: -105, duration: 0.31 }, 0.12)
+      .to(".vista img", { opacity: 0, duration: 0.26 }, 0.09)
+      .fromTo(
+        ".passage",
+        { scale: 0.12, autoAlpha: 0 },
+        { scale: 1, autoAlpha: 1, duration: 0.54 },
+        0.32,
+      )
+      .to(".passage", { scale: 1.12, duration: 0.14 }, 0.86);
   });
   gsap.fromTo(
     ".explorer",
-    { yPercent: 12 },
+    { scale: 0.77, yPercent: 11 },
     {
+      scale: 1,
       yPercent: 0,
       ease: "none",
-      scrollTrigger: {
-        trigger: "#products",
-        start: "top bottom",
-        end: "top top",
-        scrub: true,
-      },
+      scrollTrigger: scrub("#products", "top bottom", "top top"),
     },
   );
   gsap.fromTo(
     ".architecture",
-    { clipPath: "inset(0% 5.2% 0%)" },
+    { clipPath: "inset(12% 18% 12% 18% round 4vw)" },
     {
-      clipPath: "inset(0% 0% 0%)",
+      clipPath: "inset(0% 0% 0% 0% round 0vw)",
       ease: "none",
-      scrollTrigger: {
-        trigger: "#about",
-        start: "top 82%",
-        end: "top 15%",
-        scrub: true,
-      },
+      scrollTrigger: scrub("#about", "top 95%", "top 8%"),
     },
   );
   gsap.fromTo(
     ".architecture img",
-    { yPercent: -8 },
+    { scale: 1.24, yPercent: -8 },
     {
+      scale: 1,
       yPercent: 8,
       ease: "none",
-      scrollTrigger: {
-        trigger: "#about",
-        start: "top bottom",
-        end: "bottom top",
-        scrub: true,
-      },
+      scrollTrigger: scrub(".architecture", "top bottom", "bottom top"),
     },
   );
-  for (const el of all(".architecture p,.story>div,.tools a,.big")) {
-    gsap.from(el, {
-      y: 45,
+  gsap.from(".architecture p>*", {
+    yPercent: 80,
+    opacity: 0,
+    stagger: 0.22,
+    scrollTrigger: scrub(".architecture", "top 80%", "top 7%"),
+  });
+  gsap.from(".story h3", {
+    scale: 0.67,
+    opacity: 0.1,
+    scrollTrigger: scrub(".story", "top 91%", "top 45%"),
+  });
+  gsap.from(".story p,.story .under", {
+    y: 60,
+    opacity: 0,
+    stagger: 0.28,
+    scrollTrigger: scrub(".story", "top 67%", "bottom 94%"),
+  });
+  all(".tools a").forEach((a, i) =>
+    gsap.fromTo(a, {
+      xPercent: i % 2 ? 14 : -14,
       opacity: 0,
-      duration: 0.87,
-      ease: "power3.out",
-      scrollTrigger: { trigger: el, start: "top 94%" },
-    });
-  }
+    }, {xPercent:0, opacity:1,
+      scrollTrigger: scrub(a, "top 99%", "top 76%"),
+    }),
+  );
+  gsap.from(".big", {
+    yPercent: 24,
+    scale: 0.67,
+    opacity: 0.25,
+    ease: "none",
+    scrollTrigger: scrub("footer", "top bottom", "bottom bottom"),
+  });
+  gsap.from(".big svg", {
+    rotation: 135,
+    ease: "none",
+    scrollTrigger: scrub("footer", "top bottom", "bottom bottom"),
+  });
 }
 const names = all(".names article"),
   choices = all(".tabs button"),
@@ -198,7 +254,11 @@ function show(value, instant = false) {
   viewer?.update(value, opening);
 }
 function jump(index) {
-  if (pinned)
+  if (pinned && smooth)
+    smooth.scrollTo(
+      pinned.start + ((index + 0.4) / 3) * (pinned.end - pinned.start),
+    );
+  else if (pinned)
     window.scrollTo({
       top: pinned.start + ((index + 0.4) / 3) * (pinned.end - pinned.start),
       behavior: "smooth",

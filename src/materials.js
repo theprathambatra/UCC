@@ -189,12 +189,17 @@ export function samples(host, reduce) {
       // Choose a visible point on the cross joint as the slab rotates.
       if (current === 2 && j === 2) {
         let best = -Infinity;
-        for (const [x,z] of [[0,1.7],[0,-1.7],[1.7,0],[-1.7,0]]) {
-          const test = new T.Vector3(x,0,z).applyQuaternion(root.quaternion);
-          const score = test.z - test.x * .48;
+        for (const [x, z] of [
+          [0, 1.7],
+          [0, -1.7],
+          [1.7, 0],
+          [-1.7, 0],
+        ]) {
+          const test = new T.Vector3(x, 0, z).applyQuaternion(root.quaternion);
+          const score = test.z - test.x * 0.48;
           if (score > best) {
             best = score;
-            scratch.set(x, .13, z);
+            scratch.set(x, 0.13, z);
           }
         }
       } else scratch.set(0, 0, 0);
@@ -202,9 +207,13 @@ export function samples(host, reduce) {
       scratch.project(cam);
       const y = ((1 - scratch.y) * height) / 2;
       const center = ((1 + scratch.x) * width) / 2;
-      const side = current === 2 && j === 2 ? 24 : Math.min(width * 0.21, height * 0.25);
+      const side =
+        current === 2 && j === 2 ? 24 : Math.min(width * 0.21, height * 0.25);
       el.style.top = y + "px";
-      el.style.left = (right ? Math.min(width-el.offsetWidth, center+side) : Math.max(el.offsetWidth, center-side)) + "px";
+      el.style.left =
+        (right
+          ? Math.min(width - el.offsetWidth, center + side)
+          : Math.max(el.offsetWidth, center - side)) + "px";
       el.className = right ? "east" : "west";
     }
   }
@@ -238,14 +247,14 @@ export function samples(host, reduce) {
     const index = Math.min(2, Math.floor(value)),
       pct = value - index;
     if (index !== current) {
-      turn = current === -1 ? 0 : Math.sign(index - current) * 1.25;
+      turn = current === -1 ? 0 : Math.sign(index - current) * 0.75;
       current = index;
       identify();
     }
 
     notes.classList.toggle("on", opened);
-    goal = opened ? 1.19 : 0.07 + 0.613 * Math.sin(Math.PI * pct);
-    tilt = reduce ? 0 : 0.5 * (pct - 0.5);
+    goal = opened ? 1.19 : 0.08 + 0.86 * Math.sin(Math.PI * pct);
+    tilt = reduce ? 0 : 1.38 * (pct - 0.5);
     request();
   }
   canvas.onpointerdown = (e) => {

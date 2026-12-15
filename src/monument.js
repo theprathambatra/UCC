@@ -118,15 +118,14 @@ function environment(img) {
   s.fillStyle = g;
   s.fillRect(0, 0, W, 850);
   ctx.drawImage(sky, 0, 0);
-  const map = new T.CanvasTexture(c);
-  map.colorSpace = T.SRGBColorSpace;
-  return map;
+  c.className = "horizon";
+  return c;
 }
 export async function start(host, reduce, rumble) {
   const img = host.querySelector("img");
   await img.decode();
   const canvas = document.createElement("canvas"),
-    gl = canvas.getContext("webgl2", { alpha: false, antialias: true });
+    gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!gl) return;
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -136,12 +135,9 @@ export async function start(host, reduce, rumble) {
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 8000);
   cam.position.z = 3000;
-  const sky = new T.Mesh(
-    new T.PlaneGeometry(1, 1),
-    new T.MeshBasicMaterial({ map: environment(img) }),
-  );
-  sky.position.z = -1500;
-  scene.add(sky);
+
+  const sky = environment(img);
+  host.before(sky);
   const texture = new T.Texture(img);
   texture.colorSpace = T.SRGBColorSpace;
   texture.needsUpdate = true;
@@ -207,7 +203,8 @@ export async function start(host, reduce, rumble) {
     t = 0,
     frame = 0,
     prev = 0,
-    scroll = 0;
+    scroll = 0,
+    lastDepth = 0;
   let motion = { split: 0, entry: reduce ? 0 : 1 };
   const control = document.querySelector("#fracture");
   function resize() {
@@ -223,37 +220,39 @@ export async function start(host, reduce, rumble) {
       bottom: -h / 2,
     });
     cam.updateProjectionMatrix();
-    sky.scale.set(mobile ? h * 1.45 : w, h, 1);
-    unit = mobile
-      ? Math.min((w * 0.85) / 700, (h * 0.469) / 795)
-      : Math.min((w * 0.45) / 700, (h * 0.727) / 795);
-    baseX = mobile ? w * 0.04 : w * 0.22;
-    baseY = mobile ? -h * 0.16 : -h * 0.014;
+    unit = Math.min((w * 0.78) / 700, (h * (mobile ? 0.441 : 0.495)) / 795);
+    baseX = 0;
+    baseY = -h * (mobile ? 0.086 : 0.052);
+    move();
     paint();
   }
   function paint() {
     const fly = motion.entry,
       split = motion.split,
       depth = scroll;
-    const progress = split + fly * 2.45 + depth * 2.25;
+    const progress = split + fly * 2.45 + depth * 2.6;
     const wave = reduce ? 0 : Math.sin(t * 0.94);
-    const size = unit * (1 - fly * 0.24 + depth * 0.33 - split * 0.178);
+    const size =
+      unit *
+      (1 - fly * 0.24 + depth * 0.87 + depth ** 3 * 1.14 - split * 0.178);
     monument.scale.setScalar(size);
     monument.position.set(
       baseX + px * unit * 12,
-      baseY + unit * (wave * 6 + py * 9 + depth * 141),
+      baseY + unit * (wave * 6 + py * 9 + depth * 88),
       0,
     );
     monument.rotation.set(
       py * 0.04,
-      px * 0.074 + fly * 0.41 - depth * 0.27,
+      px * 0.074 + fly * 0.41 - depth * 0.19,
       px * 0.012,
     );
     blocks.forEach((b, i) => {
       const [x, y, z, a] = trajectories[i];
       b.position.copy(b.userData.rest);
-      b.position.x += x * progress;
-      b.position.y += y * progress;
+      b.position.x +=
+        x * progress +
+        Math.sign(x) * depth ** 2 * Math.min(550, (w / unit) * 0.235);
+      b.position.y += y * progress - (i === 1 || i === 2 ? depth * 90 : 0);
       b.position.z += z * progress;
       b.rotation.set(a * progress * 0.54, a * progress * 1.25, a * progress);
     });
@@ -295,9 +294,10 @@ export async function start(host, reduce, rumble) {
   function tick(now) {
     frame = 0;
     if (!visible || document.hidden) return;
-    if (now - prev >= 30) {
+    if (now - prev >= (Math.abs(scroll - lastDepth) > 0.0001 ? 0 : 30)) {
       t += Math.min(0.08, (now - prev) / 1000);
       prev = now;
+      lastDepth = scroll;
       px += (mx - px) * 0.1;
       py += (my - py) * 0.1;
       paint();
@@ -326,9 +326,13 @@ export async function start(host, reduce, rumble) {
     mx = my = 0;
   };
   function move() {
-    scroll = reduce
-      ? 0
-      : Math.min(1, Math.max(0, -host.getBoundingClientRect().top / h));
+    const section = host.closest(".opening");
+    const span = section.offsetHeight - h;
+    scroll =
+      reduce || span < 1
+        ? 0
+        : Math.min(1, Math.max(0, -section.getBoundingClientRect().top / span));
+    sky.style.transform = "scale(" + (1 + scroll * 0.21) + ")";
   }
   addEventListener("scroll", move, { passive: true });
   move();
@@ -363,6 +367,8 @@ export async function start(host, reduce, rumble) {
         : "";
   };
   canvas.onwebglcontextlost = () => {
+    sky.remove();
+    canvas.remove();
     host.classList.remove("ready");
     control.hidden = true;
     visible = false;
