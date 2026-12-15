@@ -127,7 +127,7 @@ if (!reduce) {
       )
       .to("h1", { opacity: 0, duration: 0.28 }, 0.16)
       .to(
-        ".headline .label,.headline .cta,.floor,.hello",
+        ".headline .label,.headline .cta,.floor",
         { autoAlpha: 0, duration: 0.18 },
         0,
       )
@@ -324,7 +324,7 @@ let greet;
 import("./foreman.js")
   .then((m) => m.foreman(reduce))
   .then((fn) => (greet = fn))
-  .catch(() => $("#peek").classList.add("unavailable"));
+  .catch(() => console.warn("3D guide unavailable"));
 function choice(group, action) {
   const buttons = all(group + " button");
   buttons.forEach(
@@ -353,7 +353,7 @@ const jobs = [
   ],
 ];
 choice(".jobs", (i) => {
-  greet?.();
+  greet?.(i);
   const [copy, label, url] = jobs[i];
   $(".advice p").textContent = copy;
   const a = $(".advice a");

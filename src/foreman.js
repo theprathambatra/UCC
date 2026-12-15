@@ -1,3 +1,4 @@
+import { kit } from "./hand-tools.js";
 import { buildWorker } from "./mascot.js";
 import { studio, T } from "./studio.js";
 
@@ -10,13 +11,18 @@ export async function foreman(reduce) {
   await logo.decode();
   const view = studio(6.8, 7.6, 3.32);
   if (!view) {
-    hero.classList.add("unavailable");
     return;
   }
   const { canvas, scene, draw, attach } = view;
   if (reduce) controls.children[1].textContent = "Face forward";
   const { worker, upper, eyes, pupils, arms, hat } = buildWorker(scene, logo);
   worker.position.x = 0;
+  const tools = kit(arms[1]);
+  let active = 0,
+    presenting = 0,
+    brace = 0,
+    travelTool = false;
+
   canvas.tabIndex = -1;
   canvas.setAttribute(
     "aria-label",
@@ -103,13 +109,25 @@ export async function foreman(reduce) {
     hat.rotation.x = -0.24 * nod;
     upper.rotation.x = 0.12 * nod;
     const idle = reduce ? 0 : Math.sin(time * 2.4);
-    worker.rotation.y = reduce
-      ? goal
-      : heading + focus * 0.22 + (greeting ? -0.23 : progress);
-    upper.rotation.z = reduce ? 0 : idle * 0.019 + pulse * 0.12;
+    worker.rotation.y = reduce ? goal : heading + focus * 0.16 + progress;
+    const elapsed = time - reaction;
+    const lift =
+      elapsed >= 0 && elapsed < 0.84
+        ? Math.sin((Math.PI * elapsed) / 0.84) ** 2
+        : 0;
+    const demonstrate = inFinder || travelTool;
+    tools(active, demonstrate ? 1 - 0.63 * pulse : 0);
+    upper.rotation.z = reduce
+      ? 0
+      : idle * 0.019 + pulse * 0.12 - 0.055 * brace - lift * 0.07;
     upper.position.y = 2.68 + 0.021 * idle + 0.12 * pulse;
     arms[1].rotation.z =
-      0.14 + 0.05 * idle + pulse * (1.38 + 0.36 * Math.sin(age * 17));
+      0.12 +
+      0.04 * idle +
+      0.38 * brace +
+      0.21 * presenting +
+      0.58 * lift +
+      pulse * (1.21 + 0.28 * Math.sin(age * 17));
     arms[0].rotation.z = -0.08 - pulse * 0.31;
     const blink = reduce
       ? 0
@@ -121,46 +139,167 @@ export async function foreman(reduce) {
     draw();
     if (!reduce) wake();
   }
-  const watch = new IntersectionObserver((entries) => {
-    for (const item of entries)
-      if (item.isIntersecting) {
-        const small = item.target === hero;
-        if (greeting !== small) {
-          greeting = small;
-          heading = goal = spin = look = focus = 0;
-          drag = null;
-          attach(item.target);
-          canvas.tabIndex = small ? -1 : 0;
-          host.querySelector("img").hidden = true;
-          controls.hidden = false;
-          if (!reduce) start = clock() - 0.15;
+  const vista = document.querySelector(".vista"),
+    shot = vista.parentElement,
+    model = document.querySelector(".model"),
+    sample = model.parentElement;
+  const trigger = hero.querySelector("button"),
+    splitButton = document.querySelector("#fracture");
+  const { lerp, smoothstep } = T.MathUtils;
+  let inFinder = false,
+    job = 0,
+    reaction = -5,
+    alive = true;
+  hero.hidden = false;
+  attach(hero);
+  host.querySelector("img").hidden = true;
+  controls.hidden = false;
+  document.body.classList.add("guided");
+  trigger.onclick = () => {
+    splitButton.click();
+    if (!reduce) wave();
+  };
+  trigger.onpointerenter = () => {
+    if (!reduce) tip = clock();
+  };
+  function sync() {
+    if (!alive) return;
+    const stage = shot.getBoundingClientRect(),
+      guide = host.getBoundingClientRect(),
+      box = sample.getBoundingClientRect(),
+      layer = model.getBoundingClientRect();
+    const w = stage.width,
+      h = stage.height;
+    const pose = vista.pose;
+    const depth = pose?.depth || 0;
+    const travel = smoothstep(-stage.top, 0, h);
+    const land = smoothstep(depth, 0, 0.78);
+    const arrive = smoothstep(innerHeight - guide.top, 0, guide.height * 0.88);
+    const inspect =
+      document.querySelector("#separate").getAttribute("aria-pressed") ===
+      "true";
+    const compact = w < 900;
+    const sampleSize = Math.min(box.width * 0.47, layer.height * 0.88);
+    const ready = arrive === 1;
+    if (ready !== inFinder) {
+      inFinder = ready;
+      heading = goal = spin = 0;
+      drag = null;
+      attach(ready ? host : hero);
+      canvas.tabIndex = ready ? 0 : -1;
+      if (ready && !reduce) start = clock() - 0.1;
+    }
+    greeting = travel < 0.5 && !ready;
+    presenting = lerp(travel, 0, arrive);
+    travelTool = travel > 0.5;
+    const index = Number(model.dataset.index || 0);
+    active = arrive > 0.5 || ready ? job : index;
+    const showHero = !!pose && vista.classList.contains("ready");
+    const open = pose?.split || 0;
+    brace = (1 - land) * (1 - travel);
+    progress = reduce ? 0 : brace * (0.27 + 0.24 * open) + presenting * 0.34;
+
+    if (!ready) {
+      const fit = pose?.fit || 0;
+      const entry = pose?.fly || 0;
+      const firstX = w / 2 + (pose?.x || 0) - fit * (468 + open * 22);
+      const firstY = h / 2 - (pose?.y || 0) + fit * (78 + open * 28);
+      const endSize = Math.min(h * 0.53, w * 0.92);
+      const size = lerp(fit * 720, endSize, land);
+      const px = lerp(firstX, w / 2, land),
+        py = lerp(firstY, h * 0.401, land);
+      const sx = box.left + box.width * 0.202,
+        sy = layer.top + layer.height * 0.5 + sampleSize * 0.045;
+      const toSide = smoothstep(travel, 0, 0.65);
+      const fromSide = smoothstep(arrive, 0.36, 1);
+      let x = lerp(
+        lerp(px, sx, toSide),
+        guide.left + guide.width / 2,
+        fromSide,
+      );
+      let y = lerp(lerp(py, sy, travel), guide.top + guide.height / 2, arrive);
+      let scale = lerp(
+        lerp(size, sampleSize, travel),
+        Math.min(guide.height, (guide.width * 7.6) / 6.8),
+        arrive,
+      );
+      // Clear headings and controls as the character passes each chapter boundary.
+      const through = Math.sin(Math.PI * travel),
+        exit = Math.sin(Math.PI * arrive);
+      if (reduce) {
+        if (travel < 0.5) {
+          x = firstX;
+          y = firstY + stage.top;
+          scale = fit * 720;
+        } else if (arrive > 0.5) {
+          x = w / 2;
+          y = guide.top + guide.height / 2;
+          scale = guide.height;
+        } else {
+          x = sx;
+          y = sy;
+          scale = sampleSize;
         }
+      } else if (compact) {
+        const sweep = Math.max(through, exit);
+        x = lerp(x, -sampleSize * 0.45, smoothstep(sweep, 0, 0.91));
+        scale *= 1 - 0.48 * sweep;
+      } else {
+        x = lerp(x, Math.min(w * 0.118, 142), Math.max(through, exit));
+        scale *= 1 - 0.57 * Math.max(through, exit);
       }
-    const rect = (greeting ? hero : host).getBoundingClientRect();
-    visible = rect.bottom > 0 && rect.top < innerHeight;
+      if (
+        (!showHero && travel < 0.5) ||
+        (inspect && travel >= 0.5 && arrive < 0.5)
+      )
+        scale = 0;
+      scale *= 1 - 0.55 * entry;
+      const base = hero.offsetWidth;
+      hero.style.transform =
+        "translate3d(" +
+        (x - scale / 2) +
+        "px," +
+        (y - scale / 2) +
+        "px,0) scale(" +
+        scale / base +
+        ")";
+      visible = scale > 1 && y + scale / 2 > 0 && y - scale / 2 < innerHeight;
+    } else visible = guide.bottom > 0;
+    const disabled =
+      !visible || ready || travel > 0.01 || depth > 0.12 || splitButton.hidden;
+    if (trigger.hidden !== disabled) trigger.hidden = disabled;
     wake();
+  }
+  vista.onPose = sync;
+  vista.refreshScene?.();
+  const watch = new ResizeObserver(sync);
+  for (const item of [shot, host, model]) watch.observe(item);
+  addEventListener("scroll", sync, { passive: true });
+  addEventListener("resize", sync);
+  document.querySelector("#separate").addEventListener("click", sync);
+  const selection = new MutationObserver(() => {
+    if (!reduce) reaction = clock();
+    sync();
   });
-  watch.observe(hero);
-  watch.observe(host);
-  if (!reduce) {
+  selection.observe(model, {
+    attributes: true,
+    attributeFilter: ["data-index"],
+  });
+  sync();
+  if (!reduce)
     document.addEventListener(
       "pointermove",
       (e) => {
         if (!visible || drag) return;
-        look = (e.clientX / innerWidth) * 2 - 1;
+        const rect = canvas.getBoundingClientRect();
+        look = T.MathUtils.clamp(
+          (e.clientX - rect.left - rect.width / 2) / rect.width,
+          -1,
+          1,
+        );
       },
       { passive: true },
     );
-    hero.parentElement.onpointerenter = wave;
-    function sync() {
-      const r = host.getBoundingClientRect();
-      progress =
-        -1.2 * T.MathUtils.smoothstep(r.top, innerHeight * 0.4, innerHeight);
-    }
-    addEventListener("scroll", sync, { passive: true });
-    addEventListener("resize", sync);
-    sync();
-  }
   controls.children[0].onclick = () => turn(goal - Math.PI / 2);
   controls.children[1].onclick = () => {
     front();
@@ -177,7 +316,7 @@ export async function foreman(reduce) {
     }
   };
   canvas.onpointerdown = (e) => {
-    if (greeting || !e.isPrimary) return;
+    if (!inFinder || !e.isPrimary) return;
     canvas.setPointerCapture(e.pointerId);
     spin = 0;
     drag = { x: e.clientX, first: e.clientX, t: e.timeStamp, v: 0 };
@@ -201,14 +340,22 @@ export async function foreman(reduce) {
   canvas.onlostpointercapture = () => (drag = null);
   canvas.onwebglcontextlost = () => {
     visible = false;
+    alive = false;
+    document.body.classList.remove("guided");
+    hero.hidden = true;
+    selection.disconnect();
+    vista.onPose = null;
+    vista.refreshScene?.();
     watch.disconnect();
     canvas.hidden = true;
-    hero.classList.add("unavailable");
+
     host.querySelector("img").hidden = false;
     controls.hidden = true;
   };
-  return () => {
+  return (i) => {
+    job = active = i;
+    if (!reduce) reaction = clock();
     front();
-    if (!reduce) wave();
+    wake();
   };
 }

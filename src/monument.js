@@ -232,9 +232,13 @@ export async function start(host, reduce, rumble) {
       depth = scroll;
     const progress = split + fly * 2.45 + depth * 2.6;
     const wave = reduce ? 0 : Math.sin(t * 0.94);
+    const paired = document.body.classList.contains("guided");
+    const release = T.MathUtils.smoothstep(depth, 0, 0.64);
+    const scale = paired ? Math.min(unit, (w * 0.92) / 1050) : unit;
+    const fit = T.MathUtils.lerp(scale, unit, release);
+    baseX = paired ? fit * 155 * (1 - release) : 0;
     const size =
-      unit *
-      (1 - fly * 0.24 + depth * 0.87 + depth ** 3 * 1.14 - split * 0.178);
+      fit * (1 - fly * 0.24 + depth * 0.87 + depth ** 3 * 1.14 - split * 0.178);
     monument.scale.setScalar(size);
     monument.position.set(
       baseX + px * unit * 12,
@@ -246,6 +250,16 @@ export async function start(host, reduce, rumble) {
       px * 0.074 + fly * 0.41 - depth * 0.19,
       px * 0.012,
     );
+    // Share the world-to-screen projection, including drift, with the character.
+    host.pose = {
+      depth,
+      fit,
+      split,
+      fly,
+      x: monument.position.x,
+      y: monument.position.y,
+    };
+    if (host.classList.contains("ready")) host.onPose?.();
     blocks.forEach((b, i) => {
       const [x, y, z, a] = trajectories[i];
       b.position.copy(b.userData.rest);
@@ -311,6 +325,7 @@ export async function start(host, reduce, rumble) {
   host.append(canvas);
   host.classList.add("ready");
   control.hidden = false;
+  host.onPose?.();
   new ResizeObserver(resize).observe(host);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
@@ -352,6 +367,7 @@ export async function start(host, reduce, rumble) {
     });
   }
   control.onclick = split;
+  host.refreshScene = paint;
   canvas.onclick = (e) => {
     if (
       Math.abs(e.offsetX - w / 2 - baseX) < 370 * unit &&

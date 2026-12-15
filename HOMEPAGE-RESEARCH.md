@@ -6,7 +6,7 @@ The homepage has three practical questions to answer. Which material fits my job
 
 | Public reference | Technique examined | UCC implementation |
 | --- | --- | --- |
-| [Three.js multiple elements](https://github.com/mrdoob/three.js/blob/master/examples/webgl_multiple_elements.html) | Visible scene bounds and renderer reuse | The small greeting and full product finder share one mascot canvas. IntersectionObserver moves it between the two positions and stops drawing offscreen. The monument and material viewer keep their own renderers. |
+| [Three.js multiple elements](https://github.com/mrdoob/three.js/blob/master/examples/webgl_multiple_elements.html) | Visible scene bounds and renderer reuse | The monument, material showcase and product finder share a single character rig. The guide follows the projected U position, carries a job-specific tool, then moves into the interactive finder. Drawing stops offscreen. The monument and material viewer keep their own renderers. |
 | [Three.js picking](https://github.com/mrdoob/three.js/blob/master/examples/webgl_interactive_cubes.html) | Convert pointer coordinates into a camera ray | Tap the actual hat mesh to tip it. Other taps return the worker to the front and trigger a wave. |
 | [Three.js animation example](https://github.com/mrdoob/three.js/blob/master/examples/webgl_animation_skinning_morph.html) | Smooth transitions between persistent and one-shot actions | The existing character is a hierarchy of meshes. A time-based envelope layers the arm sweep, blink and hat movement over the idle pose. No second character asset is needed. |
 | [Drei PresentationControls](https://github.com/pmndrs/drei/blob/master/src/web/PresentationControls.tsx) and [ScrollControls](https://github.com/pmndrs/drei/blob/master/src/web/ScrollControls.tsx) | Damping, scroll ranges and user-controlled rotation | The entry angle settles as the character reaches the center. Drag and arrow controls are additive. A reset restores the front view. The site uses Three.js directly. |
@@ -32,7 +32,7 @@ The homepage has three practical questions to answer. Which material fits my job
 
 ## Review checklist
 
-- Visit the finder from the hero and by scrolling. Drag to the back, tap the helmet, reset, then return to the top.
+- Tap the opening mascot to split the U. Visit the finder from the navigation and by scrolling. Drag to the back, tap the helmet, reset, then return to the top.
 - Try the grout slider with a keyboard. After manual input it should keep its value through scrolling.
 - At 500 sq ft and 10 mm, expect 25–28 bags on AAC and 36–39 on clay brick. Check the draft email before sending. No enquiry is submitted automatically.
 - Test at reduced motion and without WebGL. The product choices, comparison and estimate remain usable.

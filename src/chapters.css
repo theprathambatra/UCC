@@ -21,30 +21,46 @@ nav.open {
   max-height: 72svh;
   overflow: auto;
 }
-.hello {
-  position: absolute;
-  z-index: 2;
-  bottom: 10%;
-  right: var(--p);
-  text-align: center;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  transition: color 0.25s;
-}
-.hello span {
-  font: 500 11px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid;
-  padding-bottom: 4px;
-}
-.hello:hover {
-  color: #ffdc94;
-}
 #peek {
-  width: clamp(82px, 15svh, 180px);
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: clamp(400px, 58svh, 780px);
   aspect-ratio: 1;
+  pointer-events: none;
+  transform-origin: top left;
+  z-index: 2;
+  will-change: transform;
+}
+body:has(nav.open) #peek {
+  visibility: hidden;
+}
+#peek button {
+  position: absolute;
+  inset: 6% 34% 6% 31%;
+  pointer-events: auto;
+  border-radius: 38%;
+}
+body.guided .model {
+  left: 29%;
+}
+body.guided .sample:has(#separate[aria-pressed="true"]) .model {
+  left: 0;
+}
+body.guided .passage {
+  top: 75%;
+  font-size: min(9.4vw, 12svh);
+}
+body.guided .passage span {
+  display: inline;
+}
+body.guided .passage span + span:before {
+  content: " ";
+}
+@media (max-width: 740px) {
+  body.guided .passage {
+    font-size: 13vw;
+    top: 72%;
+  }
 }
 #peek canvas,
 #foreman canvas {
@@ -377,21 +393,6 @@ nav.open {
   color: white;
 }
 @media (max-width: 740px) {
-  .hello {
-    right: 2vw;
-    bottom: 9.7%;
-    gap: 0;
-  }
-  .hello span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  #peek {
-    width: min(20vw, 12svh);
-  }
   .chapter h3 {
     font-size: 12.3vw;
   }
@@ -438,9 +439,7 @@ nav.open {
   font-family: Arial, sans-serif;
   letter-spacing: 1px;
 }
-#peek.unavailable {
-  background: url(/cover.webp) center/contain no-repeat;
-}
+
 #finish h3 {
   font-size: min(9.8vw, 12svh);
 }
