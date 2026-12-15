@@ -1,0 +1,666 @@
+:root {
+  --ink: #112437;
+  --accent: #f45319;
+  --pad: 6vw;
+  color: var(--ink);
+  font:
+    600 16px "Manrope Variable",
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+body {
+  overflow-x: hidden;
+}
+a,
+button {
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+button {
+  border: none;
+  background: none;
+}
+i {
+  font: normal 1.5em Arial;
+  line-height: 1;
+}
+a,
+button,
+summary {
+  transition: 0.25s;
+}
+a:hover,
+button:hover,
+summary:hover {
+  color: var(--accent);
+}
+.hero {
+  isolation: isolate;
+  position: relative;
+  background: linear-gradient(116deg, #f6fbfd 8%, #e5f3fc 52%, #c5e5fa);
+  overflow: hidden;
+}
+.sky,
+.sky svg,
+.hero:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.sky {
+  color: #40769d;
+  opacity: 0.38;
+  mask-image: linear-gradient(90deg, transparent 20%, #000 77%);
+}
+.hero:after {
+  content: "";
+  background: linear-gradient(transparent 70%, #eef6fa 96%);
+}
+header,
+.rail,
+nav,
+.brand,
+.pill,
+.actions,
+.download,
+aside,
+aside div,
+.controls,
+.tag,
+#rotate:not([hidden]) {
+  display: flex;
+  align-items: center;
+}
+header,
+.rail,
+.controls {
+  justify-content: space-between;
+}
+header {
+  margin: 0 var(--pad);
+  height: clamp(82px, 11vh, 110px);
+  border-bottom: 1px solid #15273926;
+  position: relative;
+  z-index: 3;
+  font-size: 14px;
+  font-weight: 750;
+}
+.brand {
+  text-transform: uppercase;
+  font: 900 29px/0.97 "Barlow Condensed";
+  gap: 10px;
+  letter-spacing: -0.02em;
+}
+.brand small {
+  display: block;
+  font: 800 8px "Manrope Variable";
+  letter-spacing: 0.015em;
+  margin-top: 3px;
+}
+.brand img {
+  width: 53px;
+}
+nav {
+  gap: 3vw;
+}
+nav a {
+  overflow: hidden;
+}
+nav span {
+  display: inline-block;
+  transition: transform 0.32s;
+  text-shadow: 0 1.5em var(--accent);
+}
+nav a:hover span {
+  transform: translateY(-1.5em);
+}
+.pill {
+  border-radius: 60px;
+  gap: 22px;
+  padding: 15px 25px;
+  color: white;
+  font-weight: 800;
+  width: max-content;
+}
+.dark,
+aside,
+footer {
+  background: var(--ink);
+  color: white;
+}
+.orange,
+.dark:hover {
+  background: var(--accent);
+  color: white;
+}
+.orange:hover {
+  background: var(--ink);
+  color: white;
+}
+.menu {
+  display: none;
+}
+.intro {
+  min-height: max(620px, calc(89svh - 124px));
+  padding: 4vh var(--pad);
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.copy {
+  width: 50%;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.copy a {
+  pointer-events: auto;
+}
+.tag,
+#rotate {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-weight: 850;
+  gap: 12px;
+}
+.tag b {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0 4px,
+    transparent 4px 7px
+  );
+  width: 19px;
+  height: 13px;
+  transform: skew(-25deg);
+  margin-left: 3px;
+}
+h1,
+h2,
+output {
+  font:
+    900 min(13vw, 20svh) / 0.83 "Barlow Condensed",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.016em;
+}
+h1 {
+  margin: 2.7vh 0 3.5vh -0.035em;
+}
+h1 > span {
+  display: block;
+}
+h1 > span + span {
+  color: var(--accent);
+}
+p {
+  max-width: 415px;
+  line-height: 1.6;
+  font-size: clamp(16px, 1.21vw, 21px);
+  font-weight: 550;
+}
+.actions {
+  margin-top: 3.7vh;
+  gap: 32px;
+  font-size: 15px;
+}
+.actions .pill {
+  padding: 18px 28px;
+  gap: 30px;
+}
+.download {
+  gap: 10px;
+  font-weight: 800;
+}
+.art {
+  position: absolute;
+  right: 3.5%;
+  width: min(51vw, 68svh);
+  aspect-ratio: 1;
+}
+.sun {
+  position: absolute;
+  width: 82%;
+  aspect-ratio: 1;
+  left: 9%;
+  top: 4%;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #ffcb40, #ff991c 68%, #ff7c19);
+}
+.shadow {
+  position: absolute;
+  bottom: 2%;
+  left: 4%;
+  width: 95%;
+  height: 8%;
+  background: radial-gradient(closest-side, #1f2022a3, transparent);
+  filter: blur(5px);
+}
+#model,
+#model canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+#model canvas:active {
+  cursor: grabbing;
+}
+#model img {
+  position: absolute;
+  width: 88%;
+  left: 6%;
+  top: 3%;
+}
+#rotate {
+  position: absolute;
+  left: 50%;
+  bottom: -1.6%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+aside {
+  height: 124px;
+  justify-content: space-between;
+  padding: 0 var(--pad);
+}
+aside div {
+  gap: 1.5vw;
+  justify-content: center;
+  width: 25%;
+  border-left: 1px solid #ffffff36;
+}
+aside div:first-child {
+  border: 0;
+}
+aside svg {
+  width: 46px;
+  fill: none;
+  stroke: #ff692a;
+  stroke-width: 2.3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+aside span {
+  font: 700 33px/1 "Barlow Condensed";
+  text-transform: uppercase;
+}
+aside small {
+  display: block;
+  margin-top: 8px;
+  font: 600 13px "Manrope Variable";
+  text-transform: none;
+  color: #cee0ee;
+}
+#application {
+  background: #f5f8fa;
+  height: 570svh;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 540px;
+  padding: 6svh var(--pad);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.rail {
+  font-size: 14px;
+}
+.lesson,
+.panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 6vw;
+}
+.visual svg {
+  display: block;
+  width: 100%;
+  max-height: 63svh;
+}
+.steps {
+  grid-area: 1/2;
+}
+.steps article:not(.active),
+.visual g[data-stage]:not(.active) {
+  display: none;
+}
+h2,
+output {
+  font-size: clamp(62px, 7.6vw, 145px);
+  line-height: 0.91;
+  margin: 24px 0;
+}
+.steps h2 {
+  font-size: min(6vw, 10svh);
+}
+.steps strong {
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+.steps p {
+  max-width: 540px;
+  margin-bottom: 12px;
+}
+.controls button {
+  flex: 1;
+  text-align: left;
+  padding: 20px 0;
+  border-top: 3px solid #cdd8de;
+  font-size: 14px;
+  position: relative;
+}
+.controls button:before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  height: 3px;
+  width: var(--progress, 0);
+  background: var(--accent);
+}
+.controls [aria-current="step"] {
+  color: var(--accent);
+}
+.panel,
+footer {
+  padding: 9vw var(--pad);
+}
+.panel .download {
+  margin-top: 30px;
+}
+details {
+  border-top: 1px solid #acbac3;
+  padding: 22px 0;
+}
+details:last-child {
+  border-bottom: 1px solid #acbac3;
+}
+summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: clamp(17px, 1.5vw, 24px);
+  font-weight: 800;
+}
+summary:after {
+  content: "+";
+  float: right;
+  color: var(--accent);
+}
+details[open] summary:after {
+  content: "−";
+}
+details p {
+  margin-top: 15px;
+}
+#coverage {
+  background: #e2f2fd;
+}
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid;
+  color: var(--ink);
+  font: 800 clamp(18px, 2vw, 36px) "Manrope Variable";
+}
+output,
+form small {
+  grid-column: 1/-1;
+}
+output {
+  font-size: clamp(38px, 5vw, 92px);
+  color: #c9410a;
+  overflow-wrap: anywhere;
+}
+footer > a {
+  display: inline-block;
+  margin: 20px 5vw 0 0;
+  font-size: clamp(18px, 2vw, 36px);
+}
+footer .rail {
+  margin-top: 8vw;
+  border-top: 1px solid #ffffff50;
+  padding-top: 28px;
+}
+footer {
+  padding-bottom: 3vw;
+}
+@media (max-width: 950px) {
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 28px;
+    background: white;
+    gap: 20px;
+    box-shadow: 0 20px 40px #11243722;
+  }
+  .menu {
+    display: block;
+    font-size: 22px;
+    padding: 8px 0 8px 15px;
+  }
+  header .pill {
+    margin-left: auto;
+  }
+  .actions {
+    gap: 18px;
+  }
+  .actions .pill {
+    padding: 16px 20px;
+    gap: 15px;
+  }
+  .tag {
+    font-size: 10px;
+  }
+  .intro {
+    min-height: 570px;
+  }
+}
+@media (max-width: 740px) {
+  header {
+    height: 72px;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 6px;
+  }
+  .brand small {
+    font-size: 6px;
+  }
+  .brand img {
+    width: 38px;
+  }
+  header .pill {
+    font-size: 12px;
+    padding: 11px 14px;
+    gap: 8px;
+  }
+  .intro {
+    display: block;
+    padding: 35px var(--pad) 38px;
+  }
+  .copy {
+    width: 100%;
+  }
+  h1 {
+    font-size: 24vw;
+    margin: 15px 0 20px;
+    line-height: 0.84;
+  }
+  p {
+    font-size: 15px;
+  }
+  .copy p {
+    max-width: 360px;
+  }
+  .actions {
+    margin-top: 20px;
+    font-size: 14px;
+    gap: 25px;
+  }
+  .art {
+    position: relative;
+    width: min(94vw, 470px);
+    right: auto;
+    margin: 16px auto 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .sky {
+    top: 37%;
+    height: 63%;
+    mask-image: linear-gradient(transparent, #000 30%);
+  }
+  .hero:after {
+    background: linear-gradient(transparent 86%, #eef6fa);
+  }
+  aside {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 0;
+    padding: 30px 4vw;
+  }
+  aside div {
+    width: 100%;
+    gap: 10px;
+  }
+  aside div:nth-child(odd) {
+    border: none;
+  }
+  aside svg {
+    width: 34px;
+  }
+  aside span {
+    font-size: 26px;
+  }
+  aside small {
+    font-size: 11px;
+  }
+  .lesson,
+  .panel {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .panel,
+  footer {
+    padding: 65px var(--pad);
+  }
+  .stage {
+    padding: 4svh var(--pad);
+    min-height: 600px;
+  }
+  .visual svg {
+    height: 35svh;
+  }
+  .steps {
+    grid-area: auto;
+    min-height: 235px;
+  }
+  .steps h2 {
+    font-size: 11vw;
+    margin: 10px 0 15px;
+  }
+  .steps p {
+    font-size: 14px;
+    line-height: 1.48;
+  }
+  .steps strong,
+  .rail {
+    font-size: 12px;
+  }
+  .controls button {
+    font-size: 0;
+    padding: 12px 0;
+  }
+  .controls button:after {
+    content: attr(data-index);
+    font-size: 15px;
+  }
+  footer .rail {
+    font-size: 10px;
+  }
+  form {
+    gap: 15px;
+  }
+}
+@media (max-height: 600px) {
+  .stage {
+    position: relative;
+    height: auto;
+    gap: 35px;
+  }
+  #application {
+    height: auto;
+  }
+  .lesson {
+    min-height: 360px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #application {
+    height: auto;
+  }
+  .stage {
+    height: auto;
+    gap: 32px;
+  }
+  * {
+    transition: none !important;
+  }
+}
+@media (min-width: 741px) and (max-height: 720px) {
+  .art {
+    width: min(50vw, 510px);
+  }
+}
+@media (max-width: 740px) and (max-height: 700px) {
+  .visual svg {
+    height: 30svh;
+  }
+  .stage {
+    padding-block: 2svh;
+  }
+}
+@media(min-width:741px) and (max-width:1080px){
+ .copy p{max-width:90%}
+ .art{right:1%;width:min(51vw,66svh)}
+}
+@media(min-width:741px) and (max-height:780px){
+ .intro{min-height:580px}
+ .art{width:min(49vw,525px)}
+}
