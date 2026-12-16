@@ -8,6 +8,7 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 const $ = (s) => document.querySelector(s);
 const all = (s) => [...document.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -81,12 +82,12 @@ import("./monument.js")
   .catch(console.warn);
 const smooth =
   !reduce && matchMedia("(pointer:fine)").matches
-    ? new Lenis({ lerp: 0.12, smoothWheel: true, anchors: true })
+    ? new Lenis({ lerp: 0.16, smoothWheel: true, anchors: true })
     : null;
 if (smooth) {
   document.documentElement.style.scrollBehavior = "auto";
   smooth.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((time) => smooth.raf(time * 1000));
+  gsap.ticker.add((time) => smooth.raf(time * 1000), false, true);
 }
 if (!reduce) {
   gsap.from("h1 b", {
@@ -252,12 +253,11 @@ function show(value, instant = false) {
         },
       );
   }
-  choices.forEach((b, i) =>
-    b.style.setProperty(
-      "--fill",
-      Math.max(0, Math.min(1, value - i)) * 100 + "%",
-    ),
-  );
+  choices.forEach((b, i) => {
+    const fill = String(Math.max(0, Math.min(1, value - i)));
+    if (b.style.getPropertyValue("--fill") !== fill)
+      b.style.setProperty("--fill", fill);
+  });
   viewer?.update(value, opening);
 }
 function jump(index) {
@@ -291,7 +291,7 @@ gsap
         trigger: "#products",
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.23,
+        scrub: true,
       },
     });
     pinned = animation.scrollTrigger;
@@ -306,8 +306,8 @@ const observer = new IntersectionObserver(
     if (!entry.isIntersecting) return;
     observer.disconnect();
     import("./materials.js")
-      .then(({ samples }) => {
-        viewer = samples(host, reduce);
+      .then(async ({ samples }) => {
+        viewer = await samples(host, reduce);
         if (viewer) {
           host.classList.add("loaded");
           viewer.update(pinned ? lock.value : current + 0.45, opening);
@@ -315,7 +315,7 @@ const observer = new IntersectionObserver(
       })
       .catch(() => (separate.hidden = true));
   },
-  { rootMargin: "350px" },
+  { rootMargin: "1100px" },
 );
 observer.observe(host);
 

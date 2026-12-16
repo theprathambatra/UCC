@@ -76,7 +76,12 @@ export function stone(color) {
     roughness: 0.97,
   });
 }
-export function studio(width, height, centerY) {
+export function studio(
+  width,
+  height,
+  centerY,
+  { budget = Infinity, shadowSize = 768, cached = false } = {},
+) {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!gl) return;
@@ -103,7 +108,8 @@ export function studio(width, height, centerY) {
   const key = add(scene, new T.DirectionalLight(0xfff6e8, 2.02), 5, 10, 7);
   key.target = add(scene, new T.Object3D(), 0, centerY, 0);
   key.castShadow = true;
-  key.shadow.mapSize.set(768, 768);
+  key.shadow.mapSize.set(shadowSize, shadowSize);
+  renderer.shadowMap.autoUpdate = !cached;
   Object.assign(key.shadow.camera, {
     left: -5,
     right: 5,
@@ -133,10 +139,11 @@ export function studio(width, height, centerY) {
   );
   ground.rotation.x = -Math.PI / 2;
   ground.castShadow = false;
-  function draw() {
+  function draw(refresh = true) {
+    if (cached && refresh) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, cam);
   }
-  let observer;
+  let observer, refit;
   function attach(host, frameWidth = width) {
     observer?.disconnect();
     host.append(canvas);
@@ -150,13 +157,32 @@ export function studio(width, height, centerY) {
       cam.top = (h * scale) / 2;
       cam.bottom = -cam.top;
       cam.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
-      renderer.setSize(w, h, false);
+      const ratio = Math.min(
+        devicePixelRatio,
+        1.7,
+        Math.sqrt(budget / (w * h)),
+      );
+      if (
+        canvas.width !== Math.floor(w * ratio) ||
+        canvas.height !== Math.floor(h * ratio)
+      )
+        renderer.setDrawingBufferSize(w, h, ratio);
       draw();
     };
+    refit = resize;
     resize();
     observer = new ResizeObserver(resize);
     observer.observe(host);
   }
-  return { scene, canvas, draw, attach, cam };
+  return {
+    scene,
+    canvas,
+    draw,
+    attach,
+    cam,
+    limitPixels(n) {
+      budget = Math.min(budget, n);
+      refit?.();
+    },
+  };
 }

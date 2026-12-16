@@ -1,3 +1,4 @@
+import { batchRigid } from "./batch.js";
 import { kit } from "./hand-tools.js";
 import { buildWorker } from "./mascot.js";
 import { studio, T } from "./studio.js";
@@ -9,7 +10,11 @@ export async function foreman(reduce) {
     controls = document.querySelector(".spin"),
     logo = document.querySelector(".signature img");
   await logo.decode();
-  const view = studio(6.8, 7.6, 3.32);
+  const view = studio(6.8, 7.6, 3.32, {
+    budget: 360000,
+    shadowSize: 512,
+    cached: true,
+  });
   if (!view) {
     return;
   }
@@ -17,6 +22,7 @@ export async function foreman(reduce) {
   if (reduce) controls.children[1].textContent = "Face forward";
   const { worker, upper, eyes, pupils, arms, hat } = buildWorker(scene, logo);
   worker.position.x = 0;
+  batchRigid(worker, upper, ...arms, hat, ...eyes, ...pupils);
   const tools = kit(arms[1]);
   let active = 0,
     presenting = 0,
@@ -53,8 +59,7 @@ export async function foreman(reduce) {
     }
   }
   const clock = () => performance.now() / 1000;
-  let greeting,
-    visible = false,
+  let visible = false,
     frame = 0,
     last = 0,
     heading = 0,
@@ -81,14 +86,40 @@ export async function foreman(reduce) {
   function front() {
     turn(Math.round(heading / tau) * tau);
   }
+  let lastShadow = -1,
+    shadowYaw = -10,
+    shadowTool = -1;
   function render(ms) {
     frame = 0;
     if (!visible) return;
     if (
       !reduce &&
       !drag &&
-      ms / 1000 - last < (greeting ? 0.041 : 0.031) &&
+      ms / 1000 - last <
+        (ms / 1000 - start < 1.3 ||
+        ms / 1000 - tip < 0.82 ||
+        ms / 1000 - reaction < 0.84
+          ? 0.014
+          : 0.032) &&
       Math.abs(goal - heading) < 0.003
+    ) {
+      wake();
+      return;
+    }
+    // Compositor movement follows every scroll frame. Reuse the existing
+    // character image for small idle changes on a busy GPU.
+    const scrolling = performance.now() - lastMotion < 130;
+    if (
+      scrolling &&
+      vista.limited &&
+      !reduce &&
+      !drag &&
+      (ms / 1000 - last < 0.09 ||
+        (presenting === 1 && shadowTool === active)) &&
+      ms / 1000 - start > 1.3 &&
+      ms / 1000 - tip > 0.82 &&
+      ms / 1000 - reaction > 0.84 &&
+      Math.abs(heading - goal) < 0.003
     ) {
       wake();
       return;
@@ -136,7 +167,20 @@ export async function foreman(reduce) {
       eye.scale.y = 1 - 0.95 * blink;
       pupils[i].position.x = (i ? -0.035 : 0.035) + focus * 0.063;
     });
-    draw();
+    const refresh =
+      reduce ||
+      drag ||
+      Math.abs(worker.rotation.y - shadowYaw) > 0.12 ||
+      time - lastShadow > (scrolling ? 0.55 : 0.2) ||
+      shadowTool !== active ||
+      pulse > 0.01 ||
+      lift > 0.01;
+    if (refresh) {
+      lastShadow = time;
+      shadowYaw = worker.rotation.y;
+      shadowTool = active;
+    }
+    draw(!!refresh);
     if (!reduce) wake();
   }
   const vista = document.querySelector(".vista"),
@@ -162,24 +206,33 @@ export async function foreman(reduce) {
   trigger.onpointerenter = () => {
     if (!reduce) tip = clock();
   };
+  const separate = document.querySelector("#separate");
+  let layout;
+  function measure() {
+    layout = {
+      w: shot.clientWidth,
+      h: shot.clientHeight,
+      base: hero.offsetWidth,
+      span: shot.parentElement.offsetHeight - shot.clientHeight,
+      top: host.getBoundingClientRect().top + scrollY,
+      height: host.clientHeight,
+      width: host.clientWidth,
+    };
+    sync();
+  }
   function sync() {
     if (!alive) return;
-    const stage = shot.getBoundingClientRect(),
-      guide = host.getBoundingClientRect(),
-      box = sample.getBoundingClientRect(),
-      layer = model.getBoundingClientRect();
-    const w = stage.width,
-      h = stage.height;
+    const { w, h, base, span, top, height, width } = layout;
+    const stageTop = Math.min(0, span - scrollY);
+    const guideTop = top - scrollY;
     const pose = vista.pose;
     const depth = pose?.depth || 0;
-    const travel = smoothstep(-stage.top, 0, h);
+    const travel = smoothstep(-stageTop, 0, h);
     const land = smoothstep(depth, 0, 0.78);
-    const arrive = smoothstep(innerHeight - guide.top, 0, guide.height * 0.88);
-    const inspect =
-      document.querySelector("#separate").getAttribute("aria-pressed") ===
-      "true";
+    const arrive = smoothstep(innerHeight - guideTop, 0, height * 0.88);
+    const inspect = separate.getAttribute("aria-pressed") === "true";
     const compact = w < 900;
-    const sampleSize = Math.min(box.width * 0.47, layer.height * 0.88);
+
     const ready = arrive === 1;
     if (ready !== inFinder) {
       inFinder = ready;
@@ -189,7 +242,7 @@ export async function foreman(reduce) {
       canvas.tabIndex = ready ? 0 : -1;
       if (ready && !reduce) start = clock() - 0.1;
     }
-    greeting = travel < 0.5 && !ready;
+
     presenting = lerp(travel, 0, arrive);
     travelTool = travel > 0.5;
     const index = Number(model.dataset.index || 0);
@@ -208,19 +261,23 @@ export async function foreman(reduce) {
       const size = lerp(fit * 720, endSize, land);
       const px = lerp(firstX, w / 2, land),
         py = lerp(firstY, h * 0.401, land);
-      const sx = box.left + box.width * 0.202,
+      let sx = px,
+        sy = py,
+        sampleSize = size;
+      if (travel > 0) {
+        const box = sample.getBoundingClientRect(),
+          layer = model.getBoundingClientRect();
+        sampleSize = Math.min(box.width * 0.47, layer.height * 0.88);
+        sx = box.left + box.width * 0.202;
         sy = layer.top + layer.height * 0.5 + sampleSize * 0.045;
+      }
       const toSide = smoothstep(travel, 0, 0.65);
       const fromSide = smoothstep(arrive, 0.36, 1);
-      let x = lerp(
-        lerp(px, sx, toSide),
-        guide.left + guide.width / 2,
-        fromSide,
-      );
-      let y = lerp(lerp(py, sy, travel), guide.top + guide.height / 2, arrive);
+      let x = lerp(lerp(px, sx, toSide), w / 2, fromSide);
+      let y = lerp(lerp(py, sy, travel), guideTop + height / 2, arrive);
       let scale = lerp(
         lerp(size, sampleSize, travel),
-        Math.min(guide.height, (guide.width * 7.6) / 6.8),
+        Math.min(height, (width * 7.6) / 6.8),
         arrive,
       );
       // Clear headings and controls as the character passes each chapter boundary.
@@ -229,12 +286,12 @@ export async function foreman(reduce) {
       if (reduce) {
         if (travel < 0.5) {
           x = firstX;
-          y = firstY + stage.top;
+          y = firstY + stageTop;
           scale = fit * 720;
         } else if (arrive > 0.5) {
           x = w / 2;
-          y = guide.top + guide.height / 2;
-          scale = guide.height;
+          y = guideTop + height / 2;
+          scale = height;
         } else {
           x = sx;
           y = sy;
@@ -254,7 +311,7 @@ export async function foreman(reduce) {
       )
         scale = 0;
       scale *= 1 - 0.55 * entry;
-      const base = hero.offsetWidth;
+
       hero.style.transform =
         "translate3d(" +
         (x - scale / 2) +
@@ -264,22 +321,36 @@ export async function foreman(reduce) {
         scale / base +
         ")";
       visible = scale > 1 && y + scale / 2 > 0 && y - scale / 2 < innerHeight;
-    } else visible = guide.bottom > 0;
+    } else visible = guideTop + height > 0;
     const disabled =
       !visible || ready || travel > 0.01 || depth > 0.12 || splitButton.hidden;
     if (trigger.hidden !== disabled) trigger.hidden = disabled;
     wake();
   }
+  measure();
   vista.onPose = sync;
   vista.refreshScene?.();
-  const watch = new ResizeObserver(sync);
-  for (const item of [shot, host, model]) watch.observe(item);
-  addEventListener("scroll", sync, { passive: true });
-  addEventListener("resize", sync);
+  const watch = new ResizeObserver(measure);
+  for (const item of [shot, host, model, hero, document.body])
+    watch.observe(item);
+  // The monument owns the first scroll interval. Past it, run once per frame.
+  let scheduled = false,
+    lastMotion = -Infinity;
+  function schedule() {
+    lastMotion = performance.now();
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (scrollY > layout.span || !vista.pose || reduce) sync();
+    });
+  }
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", measure);
   document.querySelector("#separate").addEventListener("click", sync);
   const selection = new MutationObserver(() => {
     if (!reduce) reaction = clock();
-    sync();
+    schedule();
   });
   selection.observe(model, {
     attributes: true,

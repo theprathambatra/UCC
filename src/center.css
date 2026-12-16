@@ -443,4 +443,19 @@ footer .bar a {
     bottom: 2%;
   }
 }
-.tools a { transition-property: color; }
+.tools a {
+  transition-property: color;
+}
+
+/* Reserve the tallest product description, so the 3D canvas never changes
+   drawing-buffer dimensions just because the selected copy wraps. */
+.names article[hidden] {
+  display: contents !important;
+}
+.names article[hidden] > * {
+  visibility: hidden;
+  pointer-events: none;
+}
+.names article > * {
+  grid-column: 1;
+}

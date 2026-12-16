@@ -477,7 +477,9 @@ h3 {
   height: 2px;
   background: var(--red);
   content: "";
-  width: var(--fill, 0%);
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--fill, 0));
 }
 .tabs button[aria-pressed="true"],
 .tabs button:hover,

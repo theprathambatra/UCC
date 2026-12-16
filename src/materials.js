@@ -1,53 +1,35 @@
+import { batchRigid } from "./batch.js";
 import { T, studio, group, box, mesh, canvasMap, paint } from "./studio.js";
 
-// The surfaces share a repeatable random sequence, so the material grain
-// stays attached to each layer as the user turns it.
-let seed = 17;
-const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-function texture(colour, matte, aggregate = false) {
-  const map = canvasMap(768, 768, (ctx, w, h) => {
-    ctx.fillStyle = colour;
-    ctx.fillRect(0, 0, w, h);
-    const grain = ctx.getImageData(0, 0, w, h);
-    for (let i = 0; i < grain.data.length; i += 4) {
-      const d = (random() - 0.5) * (matte ? 41 : 11);
-      for (let j = 0; j < 3; j++) grain.data[i + j] += d;
-    }
-    ctx.putImageData(grain, 0, 0);
-    for (let i = 0; i < (aggregate ? 15100 : 1400); i++) {
-      const x = random() * w,
-        y = random() * h,
-        r = 0.4 + random() ** 7 * (aggregate ? 5 : 2);
-      ctx.beginPath();
-      ctx.ellipse(
-        x,
-        y,
-        r,
-        r * (0.25 + random() * 0.71),
-        random() * Math.PI,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fillStyle = random() > 0.57 ? "#fff7e938" : "#251d1847";
-      ctx.fill();
-    }
-    if (!matte) {
-      for (let i = 0; i < 24; i++) {
-        let x = random() * 900 - 160,
-          y = random() * 790;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        for (let j = 0; j < 140; j++) {
-          x += random() * 7;
-          y += random() * 12 - 4.5 + Math.cos(j * 0.2);
-          ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = i % 2 ? "#2a211937" : "#fff5e55f";
-        ctx.lineWidth = 0.5 + random() * 2;
-        ctx.stroke();
-      }
-    }
+import { surfaces } from "./surfaces.js";
+async function prepare() {
+  if (typeof OffscreenCanvas !== "function" || typeof Worker !== "function")
+    return surfaces();
+  let worker;
+  try {
+    worker = new Worker(new URL("./surfaces.worker.js", import.meta.url), {
+      type: "module",
+    });
+    return await new Promise((resolve, reject) => {
+      worker.onmessage = (e) => resolve(e.data);
+      worker.onerror = reject;
+      worker.onmessageerror = reject;
+      worker.postMessage(null);
+    });
+  } catch {
+    return surfaces();
+  } finally {
+    worker?.terminate();
+  }
+}
+function mapped(bitmap) {
+  // Draw bitmap data once so CanvasTexture keeps the original WebGL UV orientation.
+  return canvasMap(bitmap.width, bitmap.height, (ctx) => {
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close?.();
   });
+}
+function texture(map, matte) {
   return new T.MeshStandardMaterial({
     map,
     bumpMap: map,
@@ -55,19 +37,18 @@ function texture(colour, matte, aggregate = false) {
     roughness: matte ? 0.91 : 0.25,
   });
 }
-export function samples(host, reduce) {
-  const stage = studio(8, 7.45, 2.36);
+export async function samples(host, reduce) {
+  const stage = studio(8, 7.45, 2.36, { budget: 480000, shadowSize: 512 });
   if (!stage) return;
   const { scene, cam, attach, draw, canvas } = stage;
   cam.position.set(0, 14.4, 18);
   cam.lookAt(0, 2.36, 0);
   const root = group(scene, 0, 2.58, 0);
-  const concrete = texture("#918d87", true, true),
-    cement = texture("#c4bcb2", true, true);
-  const plaster = texture("#f2efeb", true),
-    terracotta = texture("#cf4c23", true),
-    ceramic = texture("#cac5bf", false),
-    graphite = texture("#33383a", false);
+  const maps = (await prepare()).map(mapped);
+  const [concrete, cement, plaster, terracotta, ceramic, graphite] = maps
+    .slice(0, 6)
+    .map((map, i) => texture(map, i < 4));
+  const strokes = maps[6];
   const models = [[], [], []];
   function layer(i, y) {
     const part = group(root);
@@ -101,18 +82,6 @@ export function samples(host, reduce) {
   const skim = layer(0, 0.267);
   board(skim, plaster, 0.233);
   // The last pass leaves faint, overlapping arcs on the freshly plastered face.
-  const strokes = canvasMap(512, 512, (ctx) => {
-    ctx.fillStyle = "#d0c9be";
-    ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 7000; i++) {
-      const x = random() * 720,
-        y = random() * 680;
-      ctx.beginPath();
-      ctx.arc(x, y, 80 + random() * 180, 3.3, 4.64);
-      ctx.strokeStyle = random() > 0.55 ? "#41352a11" : "#ffffff33";
-      ctx.stroke();
-    }
-  });
   const skin = mesh(
     skim,
     new T.PlaneGeometry(4.34, 4.34),
@@ -162,6 +131,7 @@ export function samples(host, reduce) {
     goal = 0.3,
     turn = 0,
     drag;
+  batchRigid(wall, bed, joint);
   const scratch = new T.Vector3();
   const captions = [
     ["Brickwork", "Plaster coat", "Smooth finish"],
@@ -183,6 +153,7 @@ export function samples(host, reduce) {
     if (!notes.classList.contains("on")) return;
     const width = host.clientWidth,
       height = host.clientHeight;
+    const widths = Array.from(notes.children, (el) => el.offsetWidth);
     for (const [j, el] of [...notes.children].entries()) {
       const { part } = models[current][j];
       const right = j % 2 === 1;
@@ -212,15 +183,24 @@ export function samples(host, reduce) {
       el.style.top = y + "px";
       el.style.left =
         (right
-          ? Math.min(width - el.offsetWidth, center + side)
-          : Math.max(el.offsetWidth, center - side)) + "px";
+          ? Math.min(width - widths[j], center + side)
+          : Math.max(widths[j], center - side)) + "px";
       el.className = right ? "east" : "west";
     }
   }
-  function paintFrame() {
+  let lastFrame = 0;
+  const hero = document.querySelector(".vista");
+  let economy = false;
+  function paintFrame(now) {
+    if (hero.limited && !economy) {
+      economy = true;
+      stage.limitPixels(146000);
+    }
     frame = 0;
-    spread += (goal - spread) * (reduce ? 1 : 0.16);
-    turn *= reduce ? 0 : 0.855;
+    const delta = Math.min(50, now - lastFrame) / 1000;
+    lastFrame = now;
+    spread = reduce ? goal : T.MathUtils.damp(spread, goal, 21, delta);
+    turn *= reduce ? 0 : Math.exp(-12 * delta);
     root.rotation.y = -0.61 + spin + turn + tilt;
     root.rotation.x = 0.045 + Math.abs(turn) * 0.1;
     for (const [i, parts] of models.entries()) {
@@ -247,7 +227,12 @@ export function samples(host, reduce) {
     const index = Math.min(2, Math.floor(value)),
       pct = value - index;
     if (index !== current) {
-      turn = current === -1 ? 0 : Math.sign(index - current) * 0.75;
+      // Preserve the visible angle when crossing a product boundary in either direction.
+      turn =
+        current === -1 || reduce
+          ? 0
+          : T.MathUtils.clamp(turn + tilt - 1.38 * (pct - 0.5), -1.38, 1.38);
+      lastFrame = performance.now();
       current = index;
       identify();
     }

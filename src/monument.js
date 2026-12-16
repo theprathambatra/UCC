@@ -207,12 +207,24 @@ export async function start(host, reduce, rumble) {
     lastDepth = 0;
   let motion = { split: 0, entry: reduce ? 0 : 1 };
   const control = document.querySelector("#fracture");
+  // Reduce only the WebGL backing buffer on sustained slow frames.
+  // Keep the layout, text and scene coordinates at full resolution.
+  let span = 0,
+    slowFrames = 0,
+    limited = false;
+  function resolution() {
+    const cap = limited ? 880000 : 1900000;
+    const ratio =
+      Math.min(devicePixelRatio, 1.55, Math.sqrt(cap / (w * h))) *
+      (limited ? 0.78 : 1);
+    renderer.setDrawingBufferSize(w, h, ratio);
+  }
   function resize() {
     w = host.clientWidth;
     h = host.clientHeight;
     mobile = matchMedia("(max-width:740px) and (orientation:portrait)").matches;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
-    renderer.setSize(w, h, false);
+    resolution();
+    span = host.closest(".opening").offsetHeight - h;
     Object.assign(cam, {
       left: -w / 2,
       right: w / 2,
@@ -259,7 +271,7 @@ export async function start(host, reduce, rumble) {
       x: monument.position.x,
       y: monument.position.y,
     };
-    if (host.classList.contains("ready")) host.onPose?.();
+    if (host.classList.contains("ready") && scrollY <= span) host.onPose?.();
     blocks.forEach((b, i) => {
       const [x, y, z, a] = trajectories[i];
       b.position.copy(b.userData.rest);
@@ -308,12 +320,25 @@ export async function start(host, reduce, rumble) {
   function tick(now) {
     frame = 0;
     if (!visible || document.hidden) return;
-    if (now - prev >= (Math.abs(scroll - lastDepth) > 0.0001 ? 0 : 30)) {
+    move();
+    if (!limited && prev && now - prev > 45 && now - prev < 250) {
+      if (++slowFrames === 8) {
+        limited = true;
+        host.limited = true;
+        resolution();
+      }
+    } else if (now - prev < 35) slowFrames = 0;
+    if (
+      now - prev >=
+      (scroll !== lastDepth || motion.entry > 0 || gsap.isTweening(motion)
+        ? 0
+        : 30)
+    ) {
       t += Math.min(0.08, (now - prev) / 1000);
       prev = now;
       lastDepth = scroll;
-      px += (mx - px) * 0.1;
-      py += (my - py) * 0.1;
+      px += (mx - px) * 0.16;
+      py += (my - py) * 0.16;
       paint();
     }
     if (!reduce) frame = requestAnimationFrame(tick);
@@ -341,16 +366,12 @@ export async function start(host, reduce, rumble) {
     mx = my = 0;
   };
   function move() {
-    const section = host.closest(".opening");
-    const span = section.offsetHeight - h;
-    scroll =
-      reduce || span < 1
-        ? 0
-        : Math.min(1, Math.max(0, -section.getBoundingClientRect().top / span));
+    const next =
+      reduce || span < 1 ? 0 : T.MathUtils.clamp(scrollY / span, 0, 1);
+    if (scroll === next) return;
+    scroll = next;
     sky.style.transform = "scale(" + (1 + scroll * 0.21) + ")";
   }
-  addEventListener("scroll", move, { passive: true });
-  move();
   function split() {
     const open = control.getAttribute("aria-pressed") !== "true";
     control.setAttribute("aria-pressed", open);
