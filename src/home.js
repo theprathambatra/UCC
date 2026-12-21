@@ -344,7 +344,7 @@ const jobs = [
   [
     "Use tile grout to fill the joints. See how a contrasting shade frames each tile.",
     "Try the grout studio",
-    "#finish",
+    "./grout-studio.html",
   ],
 ];
 choice(".jobs", (i) => {
@@ -382,9 +382,7 @@ slider.oninput = () => {
 choice(".shades", (i) => {
   wall.dataset.shade = i;
   $("#finish .under").href =
-    "mailto:sales@chemuniversal.in?subject=Grout%20for%20" +
-    ["jade", "chalk", "clay"][i] +
-    "%20coloured%20tiles";
+    "./grout-studio.html?tile=" + ["jade", "chalk", "clay"][i];
 });
 let brick = false;
 const input = $(".measure input"),
@@ -415,7 +413,7 @@ function estimate() {
     (brick ? "clay brick" : "AAC block") +
     " at 10 mm thickness.";
   quote.href =
-    "mailto:sales@chemuniversal.in?subject=Ready%20Plaster%20quote" +
+    "./contact.html?intent=quote&topic=Ready%20Plaster" +
     (valid ? "&body=" + encodeURIComponent(body) : "");
   if (valid) {
     range.max = Math.max(5000, Math.ceil(area));
@@ -523,14 +521,14 @@ const sites = [
     "Bridges",
     "Water and dissolved salts can reach reinforcing steel through a damaged deck. Engineers assess cracks and drainage before specifying repairs, sealers or a protective overlay.",
     "Discuss a deck repair",
-    "mailto:sales@chemuniversal.in?subject=Bridge%20deck%20assessment",
+    "./contact.html?intent=advice&topic=Bridge%20deck%20assessment",
   ],
   [
     "Hydraulic structures / Joint sealing",
     "Dams",
     "Adjacent sections of a concrete dam can move independently. Waterstops limit flow through their joints. A leak calls for a joint inspection and an engineered repair plan.",
     "Discuss joint sealing",
-    "mailto:sales@chemuniversal.in?subject=Hydraulic%20joint%20sealing",
+    "./contact.html?intent=advice&topic=Hydraulic%20joint%20sealing",
   ],
 ];
 const applications = $("#applications");
@@ -547,7 +545,7 @@ slideshow(
       $(".fieldText h2").textContent = title;
       $(".fieldText p").textContent = copy;
       const a = $(".fieldText a");
-      a.textContent = cta + " ↗";
+      a.textContent = cta + " →";
       a.href = url;
       shots.forEach((s, i) => s.classList.toggle("exposed", i === index));
       if (!still)
@@ -578,3 +576,4 @@ $(".tourStart").onclick = (e) => {
     [applications.offsetTop + extent(applications), 22000],
   ]);
 };
+import "./motion.css";

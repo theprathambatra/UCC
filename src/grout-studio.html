@@ -1,0 +1,35 @@
+<section class="studio">
+  <figure class="scene">
+    <div class="kitchen">
+      <img
+        src="./design/room.webp"
+        alt="Kitchen with a customisable tile backsplash above a walnut cabinet"
+      /><canvas width="1536" height="760" aria-hidden="true"></canvas>
+    </div>
+    <figcaption class="row">
+      <span class="mono">01 &nbsp; / &nbsp; Kitchen wall</span
+      ><button id="save-look" class="textlink">
+        Save image <span>↓</span>
+      </button>
+    </figcaption>
+  </figure>
+  <div class="panel">
+    <div class="kicker">Colour study</div>
+    <h1>Grout studio<em>.</em></h1>
+    <div id="swatches"></div>
+    <div class="row gap">
+      <label for="joint">Joint width</label
+      ><output id="width" for="joint">3 mm</output>
+    </div>
+    <input id="joint" type="range" min="1" max="8" value="3" />
+    <div class="row">
+      <a id="sample" class="action" href="./contact.html?intent=sample"
+        >Request a sample <span>↗</span></a
+      ><button id="reset">Reset ↺</button>
+    </div>
+    <p class="fine">
+      Illustrative shades and scale. Check physical samples and confirm joint
+      width with your installer.
+    </p>
+  </div>
+</section>

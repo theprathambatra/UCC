@@ -342,3 +342,52 @@ footer .rail {
     );
   }
 }
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 3vw;
+  justify-content: center;
+  padding: 20px 4vw;
+  font-size: clamp(12px, 1.1vw, 16px);
+  border-bottom: 1px solid #aaa;
+}
+.jump a:hover {
+  color: #bf3a09;
+}
+@media (min-width: 951px) {
+  #links {
+    gap: 1.6vw;
+    font-size: clamp(12px, 1vw, 15px);
+  }
+}
+@media (max-width: 400px) {
+  header .pill {
+    padding: 9px 11px;
+  }
+}
+@media (max-width: 950px) {
+  header .menu {
+    font-size: 0;
+    min-height: 44px;
+  }
+  .menu:before,
+  .menu:after {
+    content: "";
+    display: block;
+    background: currentColor;
+    height: 2px;
+    width: 23px;
+    margin: 5px 0;
+    transition: 0.26s;
+  }
+  .menu[aria-expanded="true"]:before {
+    transform: translateY(3.5px) rotate(45deg);
+  }
+  .menu[aria-expanded="true"]:after {
+    transform: translateY(-3.5px) rotate(-45deg);
+  }
+  #links.open {
+    max-height: calc(100svh - 95px);
+    overflow: auto;
+  }
+}

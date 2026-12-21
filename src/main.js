@@ -43,7 +43,7 @@ document.onkeydown = (e) => {
 };
 for (const link of document.querySelectorAll("nav a")) {
   link.setAttribute("aria-label", link.textContent);
-  link.innerHTML = [...link.textContent]
+  link.innerHTML = [...link.textContent.replaceAll(" ", "\u00a0")]
     .map(
       (c, i) =>
         '<span style="transition-delay:' + i * 12 + 'ms">' + c + "</span>",
@@ -116,3 +116,4 @@ if (destination) {
     { once: true },
   );
 }
+import "./motion.css";

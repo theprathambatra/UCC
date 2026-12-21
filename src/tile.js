@@ -11,12 +11,17 @@ $(".menu").onclick = () =>
     "aria-expanded",
     $("#links").classList.toggle("open"),
   );
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $("#links").onclick();
+});
 $("#links").onclick = () => {
   $("#links").classList.remove("open");
   $(".menu").setAttribute("aria-expanded", "false");
 };
-const mail = (subject, body) =>
-  "mailto:sales@chemuniversal.in?subject=" +
+const enquiry = (subject, body) =>
+  "./contact.html?intent=" +
+  (subject.includes("quote") ? "quote" : "advice") +
+  "&topic=" +
   encodeURIComponent(subject) +
   "&body=" +
   encodeURIComponent(body);
@@ -46,7 +51,7 @@ function fit() {
   $(".verdict p").textContent =
     reasons.join(" ") ||
     "Check flatness and dryness, then test a small area before starting.";
-  $("#consult").href = mail(
+  $("#consult").href = enquiry(
     "Tile adhesive selection",
     "Please review this installation.\n" +
       fields.map((x) => x.value).join("\n") +
@@ -76,7 +81,7 @@ function calc() {
       (hi * 4.4).toFixed(1) +
       " L of water in total. Mix in small batches at 4–4.4 L per 20 kg."
     : "Enter a positive area.";
-  $("#quote").href = mail(
+  $("#quote").href = enquiry(
     "Tile Fix 111 quote",
     valid
       ? "Please quote " +
@@ -162,3 +167,4 @@ const observer = new IntersectionObserver(
   { rootMargin: "850px" },
 );
 observer.observe($(".model"));
+import "./motion.css";

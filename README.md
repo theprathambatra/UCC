@@ -4,7 +4,7 @@ The homepage, Ready Plaster and Tile Fix 111 use Vite, Three.js and GSAP ScrollT
 
 - `src/index.html` is the company homepage. `src/home.js` controls navigation, product selection, motion and opt-in audio. `src/monument.js` builds the four sections of the U. `src/materials.js` renders the interactive construction layers.
 - `src/ready-plaster.html` is the plaster page. Its application guide and calculator can be linked directly with `#application` and `#coverage`.
-- The U and orange staircase are conceptual illustrations. Photo credits, infrastructure context and trade references are in src/references.html. The construction samples are conceptual and do not specify application thicknesses. Tile adhesive and grout selection requests open the visitor’s email app with Universal’s sales address.
+- The U and orange staircase are conceptual illustrations. Photo credits, infrastructure context and trade references are in src/references.html. The construction samples are conceptual and do not specify application thicknesses. Enquiries use the reviewed email handoff documented in DESIGN-RESEARCH.md.
 - To add a product page, add its HTML entry to vite.config.mjs, connect the matching homepage action and build all routes.
 
 Use Node 22.12+ and run `npm ci`, then `npm run dev`. Use `npm run build` to produce a relative-path static site in `dist`. This also refreshes the static files at the repository root for GitHub Pages. Edit source files in `src/`, run `npm run build` and commit the generated changes together with the source. Keep Pages configured for main at the root. Serve the build locally with `npm run preview` or a static host.
@@ -24,3 +24,7 @@ Use Node 22.12+ and run `npm ci`, then `npm run dev`. Use `npm run build` to pro
 - The calculator rounds both bounds up to whole 40 kg bags. It assumes one 10 mm coat with no waste allowance. Coverage is 18–20 sq ft for AAC and 13–14 sq ft for clay brick.
 
 Contact actions use phone and email links. Fonts are bundled locally.
+
+## Global navigation
+
+See [design research and practical checks](DESIGN-RESEARCH.md). The shared Vite transform in pages.mjs generates six standalone destinations and injects the navigation links into both product pages and the homepage. Edit the new pages in src/*.html and the interactions in pages.js, brief.js and grout.js in the same directory. The new images live in src/public/design. Commit the root-level build output with the sources.
