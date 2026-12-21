@@ -4,6 +4,8 @@ import "@fontsource-variable/manrope";
 import "./motion.css";
 import "./pages.css";
 import "./experiences.css";
+import "./interactive.css";
+import { mountVilla } from "./villa.js";
 import { mountStudio } from "./grout.js";
 import { mountBrief } from "./brief.js";
 
@@ -88,53 +90,6 @@ if ($(".filters")) {
   search.oninput = filter;
   filter();
 }
-if ($(".blueprint")) {
-  const slides = all(".note"),
-    pins = all(".pin"),
-    play = $("#auto");
-  let current = 0,
-    timer;
-  function show(n) {
-    current = (n + slides.length) % slides.length;
-    slides.forEach((s, i) => {
-      s.hidden = i !== current;
-      pins[i].setAttribute("aria-pressed", i === current);
-    });
-    $("#part").textContent = "0" + (current + 1) + " / 05";
-    const { left, top } = pins[current].style;
-    $(".drawing").style.transformOrigin = left + " " + top;
-    $(".drawing").classList.toggle("focused", current !== 0);
-  }
-  function stop() {
-    clearInterval(timer);
-    timer = null;
-    play.textContent = "▷ Play tour";
-    play.setAttribute("aria-pressed", false);
-  }
-  function select(n) {
-    stop();
-    show(n);
-  }
-  pins.forEach((p, i) => (p.onclick = () => select(i)));
-  $("#next").onclick = () => select(current + 1);
-  $("#prev").onclick = () => select(current - 1);
-  play.onclick = () => {
-    if (timer) return stop();
-    play.textContent = "Ⅱ Pause";
-    play.setAttribute("aria-pressed", true);
-    timer = setInterval(() => show(current + 1), 6500);
-  };
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stop();
-  });
-  $(".blueprint").onkeydown = (e) => {
-    if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
-      e.preventDefault();
-      select(current + (e.key === "ArrowRight" ? 1 : -1));
-      pins[current].focus({ preventScroll: true });
-    }
-  };
-  show(0);
-}
+if ($(".blueprint")) mountVilla();
 if ($("#swatches")) mountStudio();
 if ($("#brief")) mountBrief();
