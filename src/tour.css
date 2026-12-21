@@ -1,0 +1,146 @@
+.player:not([hidden]) {
+  display: flex;
+  position: fixed;
+  z-index: 99;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #181818;
+  color: white;
+  padding: 4px 7px;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 3px 28px #0005;
+  border-radius: 32px;
+  font:
+    700 13px "Manrope Variable",
+    Arial,
+    sans-serif;
+}
+.player button {
+  padding: 0 13px;
+  min-height: 39px;
+  white-space: nowrap;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.player button:last-child {
+  font-size: 23px;
+  font-weight: 400;
+}
+.player progress {
+  width: clamp(50px, 11vw, 145px);
+  height: 5px;
+  accent-color: #ff622f;
+}
+.sequence {
+  position: relative;
+  height: var(--duration, 400svh);
+  isolation: isolate;
+}
+.sequence > .frame {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5svh 5vw;
+  box-sizing: border-box;
+}
+.frame .railbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  font:
+    500 12px "IBM Plex Mono",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.frame button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.frame [data-play],
+.tourStart {
+  font:
+    700 13px "Manrope Variable",
+    sans-serif;
+  border: 1px solid #ffffff96;
+  color: white;
+  border-radius: 40px;
+  min-height: 44px;
+  padding: 0 20px;
+  transition: background 0.25s;
+  white-space: nowrap;
+}
+.frame [data-play]:hover,
+.tourStart:hover {
+  background: #fff2;
+}
+.frame .select {
+  width: min(100%, 1050px);
+  display: flex;
+  position: relative;
+  gap: 0;
+}
+.frame .select:before,
+.frame .select:after {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: #ffffff5c;
+  content: "";
+}
+.frame .select:after {
+  background: #f4622a;
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+}
+.frame [data-slide] {
+  flex: 1;
+  text-align: center;
+  opacity: 0.66;
+  font-size: clamp(12px, 1.2vw, 18px);
+  padding: 20px 0 10px;
+  min-height: 48px;
+}
+.frame [aria-pressed="true"] {
+  opacity: 1;
+  color: white;
+}
+@media (max-height: 630px), (prefers-reduced-motion: reduce) {
+  .sequence {
+    height: auto;
+  }
+  .sequence > .frame {
+    position: relative;
+    min-height: 620px;
+    height: auto;
+    gap: 28px;
+  }
+}
+@media (max-width: 600px) {
+  .frame .railbar {
+    font-size: 10px;
+  }
+  .frame [data-play] {
+    padding-inline: 14px;
+  }
+  .frame .select {
+    margin-bottom: 20px;
+  }
+}

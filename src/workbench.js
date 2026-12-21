@@ -13,7 +13,7 @@ import {
 } from "./studio.js";
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const pi = Math.PI;
-export function workbench(host) {
+export function workbench(host, pack) {
   const view = studio(8.3, 6.4, 2.78);
   if (!view) return;
   const { scene, cam, canvas, attach, draw } = view;
@@ -136,6 +136,10 @@ export function workbench(host) {
   }
   const packet = group(stand);
   const print = canvasMap(400, 500, (ctx) => {
+    if (pack) {
+      ctx.drawImage(pack, 0, 0, 400, 500);
+      return;
+    }
     ctx.fillStyle = "white";
     ctx.fillRect(0, 0, 400, 500);
     ctx.fillStyle = "#d92e1c";

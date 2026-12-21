@@ -96,7 +96,7 @@ if (!reduce) {
     duration: 1.05,
     ease: "power4.out",
   });
-  gsap.from("header,.headline .label,.headline .cta,.floor", {
+  gsap.from("header,.headline .label,.heroActions,.floor", {
     opacity: 0,
     y: 13,
     stagger: 0.08,
@@ -128,7 +128,7 @@ if (!reduce) {
       )
       .to("h1", { opacity: 0, duration: 0.28 }, 0.16)
       .to(
-        ".headline .label,.headline .cta,.floor",
+        ".headline .label,.heroActions,.floor",
         { autoAlpha: 0, duration: 0.18 },
         0,
       )
@@ -320,11 +320,6 @@ const observer = new IntersectionObserver(
 observer.observe(host);
 
 import { coverage } from "./coverage.js";
-let greet;
-import("./foreman.js")
-  .then((m) => m.foreman(reduce))
-  .then((fn) => (greet = fn))
-  .catch(() => console.warn("3D guide unavailable"));
 function choice(group, action) {
   const buttons = all(group + " button");
   buttons.forEach(
@@ -342,9 +337,9 @@ const jobs = [
     "#estimate",
   ],
   [
-    "Choose a tile adhesive by tile size, material and the surface underneath.",
-    "Ask about adhesives",
-    "mailto:sales@chemuniversal.in?subject=Tile%20adhesive%20selection&body=Tile%20size%3A%20%0ATile%20material%3A%20%0ASurface%3A%20",
+    "For absorbent ceramic tiles in dry rooms, check the tile and base against Tile Fix 111.",
+    "Check Tile Fix 111",
+    "./tile-fix-111.html",
   ],
   [
     "Use tile grout to fill the joints. See how a contrasting shade frames each tile.",
@@ -353,7 +348,7 @@ const jobs = [
   ],
 ];
 choice(".jobs", (i) => {
-  greet?.(i);
+  $(".trades").dataset.trade = i;
   const [copy, label, url] = jobs[i];
   $(".advice p").textContent = copy;
   const a = $(".advice a");
@@ -477,10 +472,10 @@ if (!reduce) {
     },
   });
   gsap.fromTo(
-    ".dial",
-    { scaleX: 0.6 },
+    ".trades",
+    { scale: 0.91 },
     {
-      scaleX: 1.12,
+      scale: 1.02,
       ease: "none",
       scrollTrigger: {
         trigger: "#guide",
@@ -504,3 +499,82 @@ if (!reduce) {
     },
   );
 }
+import "./tour.css";
+import "./field.css";
+import { player, slideshow, extent } from "./tour.js";
+const play = player(smooth);
+const sites = [
+  [
+    "Residential / Masonry",
+    "Houses",
+    "A wall can change from clay brick to concrete at a single column. Check the junction for movement, prepare each base and reinforce the transition before plastering.",
+    "Plan your plaster",
+    "./ready-plaster.html#use",
+  ],
+  [
+    "Commercial / Interiors",
+    "Buildings",
+    "For an office fit-out, start with the tile schedule. Absorbent ceramic on a dry interior wall calls for a different adhesive choice from dense porcelain in a wet lobby.",
+    "Check Tile Fix 111",
+    "./tile-fix-111.html#check",
+  ],
+  [
+    "Infrastructure / Deck protection",
+    "Bridges",
+    "Water and dissolved salts can reach reinforcing steel through a damaged deck. Engineers assess cracks and drainage before specifying repairs, sealers or a protective overlay.",
+    "Discuss a deck repair",
+    "mailto:sales@chemuniversal.in?subject=Bridge%20deck%20assessment",
+  ],
+  [
+    "Hydraulic structures / Joint sealing",
+    "Dams",
+    "Adjacent sections of a concrete dam can move independently. Waterstops limit flow through their joints. A leak calls for a joint inspection and an engineered repair plan.",
+    "Discuss joint sealing",
+    "mailto:sales@chemuniversal.in?subject=Hydraulic%20joint%20sealing",
+  ],
+];
+const applications = $("#applications");
+let currentSite = -1;
+const shots = all(".stills img");
+slideshow(
+  applications,
+  (index, t, still) => {
+    if (index !== currentSite) {
+      currentSite = index;
+      const [system, title, copy, cta, url] = sites[index];
+      $("#system").textContent = system;
+      $("#number").textContent = "0" + (index + 1);
+      $(".fieldText h2").textContent = title;
+      $(".fieldText p").textContent = copy;
+      const a = $(".fieldText a");
+      a.textContent = cta + " ↗";
+      a.href = url;
+      shots.forEach((s, i) => s.classList.toggle("exposed", i === index));
+      if (!still)
+        gsap.fromTo(
+          ".fieldText>*",
+          { y: 22, opacity: 0.82 },
+          { y: 0, opacity: 1, duration: 0.37, stagger: 0.045, overwrite: true },
+        );
+    }
+    if (!still)
+      shots[index].style.transform = "scale(" + (1.02 + t * 0.12) + ")";
+  },
+  play,
+  smooth,
+);
+$(".tourStart").onclick = (e) => {
+  const gallery = $("#products");
+  if (!extent(applications)) {
+    applications.scrollIntoView({ behavior: "instant" });
+    $("#applications [data-play]").click();
+    return;
+  }
+  play(e.currentTarget, [
+    [extent($("#home")), 4100],
+    [gallery.offsetTop, 1400],
+    [gallery.offsetTop + extent(gallery), 14800],
+    [applications.offsetTop, 1300],
+    [applications.offsetTop + extent(applications), 22000],
+  ]);
+};

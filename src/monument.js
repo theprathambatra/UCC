@@ -90,37 +90,6 @@ function section(rows, material, side) {
   block.userData.rest = origin.sub(new T.Vector3(1193, -428, -82));
   return block;
 }
-function environment(img) {
-  // Use clear sky from the left of the plate to fill the space behind the sculpture.
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const ctx = c.getContext("2d");
-  ctx.drawImage(img, 0, 0, W, H);
-  const sky = document.createElement("canvas");
-  sky.width = W;
-  sky.height = H;
-  const s = sky.getContext("2d");
-  s.drawImage(img, 0, 0, 685, 823, 0, 0, W, 850);
-  s.globalCompositeOperation = "destination-in";
-  const mask = s.createLinearGradient(0, 0, 0, 850);
-  mask.addColorStop(0, "black");
-  mask.addColorStop(0.974, "black");
-  mask.addColorStop(1, "transparent");
-  s.fillStyle = mask;
-  s.fillRect(0, 0, W, 850);
-  const g = s.createLinearGradient(0, 0, W, 0);
-  g.addColorStop(0, "transparent");
-  g.addColorStop(0.38, "transparent");
-  g.addColorStop(0.504, "black");
-  g.addColorStop(0.925, "black");
-  g.addColorStop(1, "transparent");
-  s.fillStyle = g;
-  s.fillRect(0, 0, W, 850);
-  ctx.drawImage(sky, 0, 0);
-  c.className = "horizon";
-  return c;
-}
 export async function start(host, reduce, rumble) {
   const img = host.querySelector("img");
   await img.decode();
@@ -136,8 +105,7 @@ export async function start(host, reduce, rumble) {
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 8000);
   cam.position.z = 3000;
 
-  const sky = environment(img);
-  host.before(sky);
+  const sky = host.previousElementSibling;
   const texture = new T.Texture(img);
   texture.colorSpace = T.SRGBColorSpace;
   texture.needsUpdate = true;
@@ -404,7 +372,6 @@ export async function start(host, reduce, rumble) {
         : "";
   };
   canvas.onwebglcontextlost = () => {
-    sky.remove();
     canvas.remove();
     host.classList.remove("ready");
     control.hidden = true;

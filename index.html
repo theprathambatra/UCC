@@ -14,10 +14,12 @@
     />
     <link rel="icon" href="./mark.png" />
     <link rel="preload" href="./monument.webp" as="image" />
-    <script type="module" crossorigin src="./assets/index-CaRO1Sfe.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/coverage-UChH8aGk.js">
-    <link rel="stylesheet" crossorigin href="./assets/coverage-Q8Q65Pb5.css">
-    <link rel="stylesheet" crossorigin href="./assets/index-DTO7R2e3.css">
+    <script type="module" crossorigin src="./assets/index-Dgds9e3E.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/tour-BEr3p0Jj.js">
+    <link rel="modulepreload" crossorigin href="./assets/coverage-BiOQ1KlX.js">
+    <link rel="stylesheet" crossorigin href="./assets/tour-Di3GXh8B.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-CCptuctx.css">
+    <link rel="stylesheet" crossorigin href="./assets/latin-500-Cy-uLQj5.css">
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -40,12 +42,15 @@
         </symbol>
       </defs>
     </svg>
-    <div id="peek" hidden>
-      <button aria-label="Split or rebuild the U with the mascot"></button>
-    </div>
     <main>
       <section class="opening" id="home">
         <div class="shot">
+          <img
+            class="horizon"
+            src="./field/pour.webp"
+            alt=""
+            fetchpriority="high"
+          />
           <div class="vista" aria-hidden="true">
             <img src="./monument.webp" alt="" fetchpriority="high" />
           </div>
@@ -56,7 +61,8 @@
               ></a
             >
             <nav aria-label="Main">
-              <a href="#products">Products</a><a href="#guide">Finder</a
+              <a href="#products">Products</a
+              ><a href="#applications">Applications</a
               ><a href="#finish">Grout studio</a><a href="#about">Our story</a
               ><a href="#resources">Resources</a>
             </nav>
@@ -78,9 +84,12 @@
             <h1>
               <span><b>Built</b></span> <span><b>to bond.</b></span>
             </h1>
-            <a href="#products" class="cta"
-              >Explore products <svg><use href="#arrow" /></svg
-            ></a>
+            <div class="heroActions">
+              <a href="#products" class="cta"
+                >Explore products <svg><use href="#arrow" /></svg
+              ></a>
+              <button class="tourStart">▷ Play tour</button>
+            </div>
           </div>
           <div class="floor">
             <a href="#products" class="down"
@@ -127,16 +136,14 @@
               </article>
               <article hidden>
                 <span class="label">02 / 03 &nbsp; • &nbsp; Tile fixing</span>
-                <h3>Tile adhesives</h3>
+                <h3>Tile Fix 111</h3>
                 <p>
-                  Between the tile and the wall, a layer of polymer-modified
-                  adhesive holds the two together. Tell us your tile size,
-                  material and surface to find the right grade.
+                  Fix absorbent clay and non-vitrified ceramic tiles on dry
+                  interior floors and walls. Check the tile size, water
+                  absorption and base before you mix.
                 </p>
-                <a
-                  class="cta"
-                  href="mailto:sales@chemuniversal.in?subject=Tile%20adhesive%20selection"
-                  >Find an adhesive <svg><use href="#out" /></svg
+                <a class="cta" href="./tile-fix-111.html"
+                  >Explore Tile Fix 111 <svg><use href="#out" /></svg
                 ></a>
               </article>
               <article hidden>
@@ -175,20 +182,50 @@
           </div>
         </div>
       </section>
+      <section
+        id="applications"
+        class="sequence"
+        aria-label="Where construction chemicals work"
+      >
+        <div class="frame">
+          <div class="stills" aria-hidden="true">
+            <img src="./field/house.webp" loading="lazy" alt="" />
+            <img src="./field/buildings.webp" loading="lazy" alt="" />
+            <img src="./field/bridge.webp" loading="lazy" alt="" />
+            <img src="./field/dam.webp" loading="lazy" alt="" />
+          </div>
+          <div class="railbar">
+            <span>Applications &nbsp; / &nbsp; <b id="number">01</b> of 04</span
+            ><button data-play>▷ Autoplay</button>
+          </div>
+          <div class="fieldText">
+            <div class="label"><i></i><span id="system"></span></div>
+            <h2></h2>
+            <p></p>
+            <a class="under" href="./ready-plaster.html"></a>
+          </div>
+          <div class="fieldBottom">
+            <small>Illustrative photography · Industry applications</small>
+            <div class="select">
+              <button data-slide>Houses</button
+              ><button data-slide>Buildings</button
+              ><button data-slide>Bridges</button
+              ><button data-slide>Dams</button>
+            </div>
+          </div>
+        </div>
+      </section>
       <section id="guide" class="chapter">
         <h2 class="label"><i></i>Product finder</h2>
         <h3>What’s the job?</h3>
-        <div class="platform">
-          <div class="dial" aria-hidden="true"></div>
-          <div id="foreman">
-            <img src="./cover.webp" alt="Universal mascot with Ready Plaster" />
-          </div>
-          <div class="spin" hidden>
-            <button aria-label="Rotate mascot left">↶</button
-            ><button class="reset" aria-label="Face forward">
-              Drag to turn · Tap the hat</button
-            ><button aria-label="Rotate mascot right">↷</button>
-          </div>
+        <div class="trades">
+          <img src="./field/float.webp" alt="Spreading plaster" /><img
+            src="./field/tiler.webp"
+            alt="Fixing ceramic tiles"
+          /><img
+            src="./field/interior.webp"
+            alt="Finished interior with a tiled wall"
+          />
         </div>
         <div class="options jobs" aria-label="Select a job" role="group">
           <button aria-pressed="true">Plaster a wall</button
@@ -311,16 +348,20 @@
       <section id="resources">
         <h2 class="label"><i></i>Site resources</h2>
         <div class="tools">
+          <a href="./tile-fix-111.html"
+            ><small>01</small><span>Tile Fix 111</span
+            ><svg><use href="#out" /></svg
+          ></a>
           <a href="./ready-plaster.html#application"
-            ><small>01</small><span>Application guide</span
+            ><small>02</small><span>Plaster guide</span
             ><svg><use href="#out" /></svg
           ></a>
           <a href="./ready-plaster.html#coverage"
-            ><small>02</small><span>Coverage calculator</span
+            ><small>03</small><span>Coverage calculator</span
             ><svg><use href="#out" /></svg
           ></a>
           <a href="./ready-plaster.pdf" download
-            ><small>03</small><span>Ready Plaster brochure</span
+            ><small>04</small><span>Ready Plaster brochure</span
             ><svg><use href="#arrow" /></svg
           ></a>
         </div>
@@ -344,7 +385,12 @@
           <a href="mailto:sales@chemuniversal.in">sales@chemuniversal.in</a
           ><br /><a href="tel:+919970091717">+91 99700 91717</a>
         </div>
-        <div>Karad, Maharashtra<br />Vadodara, Gujarat</div>
+        <div>
+          Karad, Maharashtra<br />Vadodara, Gujarat<br /><a
+            href="./references.html"
+            >Technical sources &amp; credits</a
+          >
+        </div>
       </div>
     </footer>
   </body>

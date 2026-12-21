@@ -222,7 +222,7 @@ export function guide(gsap, ScrollTrigger, reduce) {
           trigger: "#application",
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.25,
+          scrub: true,
         },
       });
       trigger = animation.scrollTrigger;
@@ -257,4 +257,29 @@ export function guide(gsap, ScrollTrigger, reduce) {
         else render(i + 0.6);
       }),
   );
+  let auto;
+  document.querySelector(".stage").addEventListener("click", (e) => {
+    if (!e.target.closest("#runGuide")) auto?.kill();
+  });
+  return (button) => {
+    if (auto) {
+      auto.paused(!auto.paused());
+      button.textContent = auto.paused() ? "▷ Resume" : "Ⅱ Pause";
+      return;
+    }
+    const state = { step: 0 };
+    const stop = () => {
+      auto = null;
+      button.textContent = "▷ Autoplay";
+    };
+    auto = gsap.to(state, {
+      step: 6,
+      duration: 39,
+      ease: "none",
+      onUpdate: () => render(state.step),
+      onComplete: stop,
+      onInterrupt: stop,
+    });
+    button.textContent = "Ⅱ Pause";
+  };
 }

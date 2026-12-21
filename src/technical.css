@@ -1,0 +1,344 @@
+:root {
+  --ink: #1c1c1a;
+  --accent: #f35b28;
+  background: #f6f6f3;
+  scroll-behavior: smooth;
+}
+.hero {
+  color: white;
+  background: #171715;
+}
+.hero header {
+  border-bottom-color: #fff5;
+}
+.hero header .dark {
+  background: transparent;
+  border: 1px solid #fff9;
+}
+.hero header .dark:hover {
+  background: #fff;
+  color: #111;
+}
+.hero .sky {
+  display: block;
+  opacity: 1;
+  mask-image: none;
+  overflow: hidden;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sky img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.hero:after {
+  background:
+    linear-gradient(90deg, #111310ed, #10101080 51%, #15151408 90%),
+    linear-gradient(#0009, transparent 35%);
+}
+.hero .intro {
+  min-height: clamp(540px, 76svh, 960px);
+}
+.hero .copy {
+  width: min(70%, 870px);
+}
+.hero h1 > span + span {
+  color: #fff;
+}
+.hero h1 .dot,
+.tile .hero h1 > span + span {
+  color: #ff6a36;
+}
+.hero .copy p {
+  max-width: 47ch;
+  text-wrap: balance;
+}
+.hero .actions {
+  flex-wrap: wrap;
+}
+.hero .actions .pill {
+  color: #161616;
+  background: #fff;
+}
+.hero .actions .pill:hover {
+  background: var(--accent);
+}
+aside,
+footer {
+  background: var(--ink);
+  color: white;
+}
+aside small {
+  color: #dcdcd6;
+}
+.technical,
+.typology {
+  padding: 7vw var(--pad);
+  background: #e8e9e5;
+}
+.uses {
+  margin-top: 4vw;
+  display: grid;
+  gap: 4vw;
+  grid-template-columns: repeat(3, 1fr);
+}
+.uses article {
+  border-top: 1px solid #888;
+  padding-top: 20px;
+}
+.uses h3 {
+  font-weight: 800;
+  font-size: clamp(21px, 1.8vw, 32px);
+  letter-spacing: -0.03em;
+  margin: 0 0 14px;
+}
+.uses p {
+  font-size: clamp(15px, 1.13vw, 19px);
+  font-weight: 500;
+}
+#application,
+#coverage {
+  background: #e6e6e1;
+}
+.plaster #application,
+.tile #coverage {
+  background: #f7f7f5;
+}
+.visual {
+  background: radial-gradient(#28272526 1px, transparent 1.3px) center/17px 17px;
+}
+.visual canvas,
+.visual svg {
+  filter: saturate(0.64);
+}
+#runGuide {
+  border: 1px solid #2226;
+  padding: 10px 16px;
+  font-weight: 750;
+  border-radius: 25px;
+}
+#inspect {
+  border-color: #fff7;
+}
+footer .rail {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.rates > div {
+  display: block;
+  font: 900 clamp(26px, 2.85vw, 54px) / 1 "Barlow Condensed";
+  text-align: center;
+}
+#fit {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+#fit select {
+  font-size: clamp(15px, 1.35vw, 22px);
+  margin-top: 2px;
+  padding: 10px 0;
+  border-width: 1px;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+#fit label,
+#calc label {
+  min-width: 0;
+  font-size: 13px;
+}
+.verdict {
+  border-left: 3px solid var(--accent);
+  padding: 6px 0 6px 20px;
+}
+.verdict p {
+  font-size: 15px;
+  max-width: 50ch;
+  margin: 8px 0 0;
+}
+.packline {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 28px;
+}
+.packline img {
+  width: 105px;
+  mix-blend-mode: multiply;
+}
+.packline .download,
+#fit a,
+#calc a {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.tile #application {
+  height: 510svh;
+  background: #252623;
+  color: white;
+  overflow: visible;
+}
+.tile .assembly {
+  width: min(100%, 1480px);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 4vw;
+}
+.assembly .model {
+  height: min(58svh, 48vw);
+  width: 100%;
+  min-width: 0;
+  cursor: grab;
+}
+.assembly canvas,
+.assembly img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  touch-action: pan-y;
+}
+.assembly img[hidden] {
+  display: none;
+}
+.assembly p {
+  color: #e8e8e5;
+  max-width: 40ch;
+}
+.assembly h2 {
+  font-size: min(8.3vw, 14svh);
+}
+.tile #specs {
+  background: #e9eae7;
+}
+.tile #calc {
+  grid-template-columns: 1fr 1fr;
+}
+#calc a {
+  grid-column: 1/-1;
+}
+#calc small {
+  font-size: 15px;
+  line-height: 1.6;
+}
+#calc output {
+  margin-bottom: 0;
+}
+@media (max-width: 950px) {
+  nav.open {
+    color: var(--ink);
+  }
+}
+@media (max-width: 740px) {
+  .hero .intro {
+    display: flex;
+    align-items: flex-end;
+    padding: 80px 6vw 56px;
+    min-height: max(540px, 73svh);
+  }
+  .hero .copy {
+    width: 100%;
+  }
+  .hero:after {
+    background: linear-gradient(
+      #080907ac,
+      transparent 22%,
+      #0d0c0a90 48%,
+      #0d0c0aea
+    );
+  }
+  .hero .sky img {
+    object-position: 66% center;
+  }
+  .hero .actions {
+    justify-content: flex-start;
+    gap: 18px;
+    font-size: 13px;
+  }
+  .hero .actions .pill {
+    padding: 15px 18px;
+    gap: 14px;
+  }
+  .typology {
+    padding-block: 58px;
+  }
+  .uses {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin-top: 32px;
+  }
+  .rates > div {
+    width: auto;
+    padding: 0 10px;
+    font-size: 24px;
+  }
+  .rates small {
+    font-size: 11px;
+  }
+  .tile .assembly {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    text-align: center;
+  }
+  .assembly .model {
+    height: min(34svh, 80vw);
+  }
+  .assembly h2 {
+    font-size: min(16vw, 9svh);
+    margin: 10px auto;
+  }
+  .assembly p {
+    margin: auto;
+    font-size: clamp(13px, 1.9svh, 16px);
+    max-width: 42ch;
+  }
+  .tile .panel > * {
+    min-width: 0;
+  }
+  .stage .rail {
+    font-size: 11px;
+  }
+  #runGuide {
+    font-size: 11px;
+    padding: 10px;
+  }
+  footer .rail span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 630px) {
+  .tile #application {
+    height: auto;
+  }
+  :root {
+    scroll-behavior: auto;
+  }
+}
+.assembly .scene {
+  position: relative;
+  min-width: 0;
+}
+.assembly .batch {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.scene.mixing .batch {
+  visibility: visible;
+}
+.scene.mixing .model {
+  visibility: hidden;
+}
+@media (max-width: 740px) {
+  .hero:after {
+    background: linear-gradient(
+      #080907d1,
+      transparent 22%,
+      #0d0c0a99 48%,
+      #0d0c0af0
+    );
+  }
+}

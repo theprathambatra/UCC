@@ -1,0 +1,187 @@
+.shot {
+  background: #201e1b;
+}
+.shot .horizon {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  filter: saturate(0.55);
+}
+.shot:after {
+  background: linear-gradient(
+    180deg,
+    #0b0c0dd4,
+    #1012156b 42%,
+    #100e0c65 70%,
+    #100d0bd9
+  );
+}
+.shot .vista:not(.ready) {
+  background: none;
+  z-index: 0;
+}
+.heroActions {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  bottom: 10.8%;
+  left: 0;
+  width: 100%;
+}
+.heroActions .cta {
+  position: static;
+  transform: none;
+}
+.heroActions .tourStart {
+  height: clamp(43px, 6svh, 64px);
+  background: #100d0866;
+  font-size: 14px;
+}
+.heroActions .tourStart:hover {
+  background: #111;
+}
+.shot .floor,
+.shot header {
+  z-index: 3;
+}
+#applications {
+  color: white;
+  background: #131416;
+}
+.stills,
+.stills img,
+.stills:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stills {
+  z-index: -1;
+}
+.stills img {
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.stills .exposed {
+  opacity: 1;
+}
+.stills:after {
+  content: "";
+  background: linear-gradient(
+    #060b10a3,
+    #0b0f126e 30%,
+    #05090aa3 68%,
+    #060809e0
+  );
+}
+.fieldText h2 {
+  font: 400 min(16vw, 21svh) / 1.1 var(--title);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  margin: 2svh auto;
+}
+.fieldText p {
+  font-size: clamp(16px, 1.32vw, 22px);
+  line-height: 1.55;
+  max-width: 57ch;
+  margin: auto;
+  text-wrap: balance;
+}
+.fieldText .under {
+  margin: 28px auto 0;
+  border-bottom: 1px solid #fff9;
+  padding-bottom: 5px;
+}
+.fieldBottom {
+  width: min(100%, 1050px);
+}
+.fieldBottom small {
+  font: 500 11px/1.5 var(--mono);
+  display: block;
+  opacity: 0.82;
+  margin-bottom: 18px;
+}
+#guide {
+  min-height: auto;
+  background: #222322;
+  padding: 9svh 5vw;
+}
+.trades {
+  display: flex;
+  width: min(100%, 1010px);
+  height: clamp(168px, 29svh, 300px);
+  gap: 6px;
+  margin-top: 34px;
+  overflow: hidden;
+}
+.trades img {
+  width: 22%;
+  min-width: 0;
+  object-fit: cover;
+  flex-grow: 0;
+  filter: grayscale(1);
+  opacity: 0.65;
+  transition:
+    flex-grow 0.7s,
+    filter 0.6s,
+    opacity 0.5s;
+}
+.trades:not([data-trade]) img:first-child,
+.trades[data-trade="0"] img:first-child,
+.trades[data-trade="1"] img:nth-child(2),
+.trades[data-trade="2"] img:last-child {
+  flex-grow: 1;
+  opacity: 1;
+  filter: none;
+}
+@media (max-width: 740px) {
+  .heroActions {
+    bottom: 10.4%;
+    gap: 8px;
+  }
+  .heroActions .cta,
+  .heroActions .tourStart {
+    font-size: 12px;
+    min-height: 43px;
+    height: 46px;
+    padding: 0 16px;
+    gap: 7px;
+  }
+  .shot .horizon {
+    object-position: 61% 50%;
+  }
+  .fieldText h2 {
+    font-size: 19vw;
+  }
+  .fieldBottom small {
+    font-size: 10px;
+  }
+  .trades img {
+    width: 15%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stills img,
+  .trades img {
+    transition: none;
+  }
+}
+#applications .fieldText {
+  text-shadow: 0 1px 14px #0008;
+}
+#applications .fieldText p {
+  font-weight: 650;
+}
+html .frame [data-play],
+html .tourStart,
+#runGuide {
+  font-variant-emoji: text;
+}

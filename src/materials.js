@@ -98,8 +98,19 @@ export async function samples(host, reduce) {
   board(layer(1, -0.61), concrete, 0.78);
   const bed = layer(1, -0.062);
   board(bed, cement, 0.315);
+  const ridges = group(bed);
   for (let j = 0; j < 25; j++)
-    box(bed, cement, -2.106 + j * 0.1755, 0.19, 0, 0.109, 0.179, 4.388, 0.032);
+    box(
+      ridges,
+      cement,
+      -2.106 + j * 0.1755,
+      0.19,
+      0,
+      0.109,
+      0.179,
+      4.388,
+      0.032,
+    );
   const top = layer(1, 0.372);
   board(top, ceramic, 0.165);
   board(layer(2, -0.597), concrete, 0.81);
@@ -131,7 +142,7 @@ export async function samples(host, reduce) {
     goal = 0.3,
     turn = 0,
     drag;
-  batchRigid(wall, bed, joint);
+  batchRigid(wall, ridges, joint);
   const scratch = new T.Vector3();
   const captions = [
     ["Brickwork", "Plaster coat", "Smooth finish"],
@@ -188,11 +199,37 @@ export async function samples(host, reduce) {
       el.className = right ? "east" : "west";
     }
   }
+  let step = null;
+  function install(value) {
+    current = 1;
+    step = value;
+    tilt = (step - 2.5) * 0.22;
+    request();
+  }
+  function layTile(p) {
+    const phase = (a, b) => T.MathUtils.smoothstep(p, a, b);
+    const coat = phase(2, 2.69),
+      press = phase(3, 3.55),
+      lift = phase(3.6, 3.8) - phase(3.8, 4);
+    bed.visible = coat > 0;
+    bed.scale.set(Math.max(0.001, coat), 1, 1);
+    bed.position.set(-2.2 * (1 - bed.scale.x), -0.062, 0);
+    ridges.scale.y = 1 - press;
+    ridges.position.y = 0.1575 * press;
+    ridges.visible = press < 1;
+    const reveal = phase(2.68, 2.99);
+    top.visible = reveal > 0;
+    top.scale.setScalar(reveal);
+    top.position.y = 0.178 + 1.34 * (1 - press) + lift * 0.72;
+    top.position.x =
+      (1 - press) * 0.32 + Math.sin(phase(3, 3.7) * Math.PI * 2) * 0.145;
+    top.rotation.z = 0.1 * (1 - press) - lift * 0.11;
+  }
   let lastFrame = 0;
   const hero = document.querySelector(".vista");
   let economy = false;
   function paintFrame(now) {
-    if (hero.limited && !economy) {
+    if (hero?.limited && !economy) {
       economy = true;
       stage.limitPixels(146000);
     }
@@ -216,6 +253,7 @@ export async function samples(host, reduce) {
           });
       }
     }
+    if (step !== null) layTile(step);
     draw();
     annotate();
     if (Math.abs(spread - goal) > 0.002 || Math.abs(turn) > 0.002) request();
@@ -267,9 +305,12 @@ export async function samples(host, reduce) {
   };
   canvas.onwebglcontextlost = () => {
     host.classList.remove("loaded");
-    document.querySelector("#separate").hidden = true;
+    const separate = document.querySelector("#separate");
+    if (separate) separate.hidden = true;
+    canvas.hidden = true;
+    if (host.querySelector("img")) host.querySelector("img").hidden = false;
   };
   attach(host);
   new ResizeObserver(request).observe(host);
-  return { update };
+  return { update, install };
 }
